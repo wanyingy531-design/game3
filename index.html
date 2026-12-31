@@ -1,0 +1,4665 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#050406">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>乱葬岗：妈妈控制的家</title>
+<style>
+  :root {
+    --bg-void: #040305;
+    --bg-panel: #0c0a0e;
+    --bg-card: #141117;
+    --text-main: #e8e2dc;
+    --text-dim: #968c86;
+    --blood: #c91827;
+    --blood-bright: #ff2e43;
+    --amber: #d4a359;
+    --border-dim: rgba(255, 255, 255, 0.09);
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --font-sans: system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --font-serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", Georgia, serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #020103;
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    overflow: hidden;
+    touch-action: none;
+  }
+
+  #app-shell {
+    position: relative;
+    width: 100%;
+    max-width: 450px;
+    height: 100dvh;
+    margin: 0 auto;
+    background: var(--bg-void);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 0 80px rgba(0,0,0,0.96), 0 0 0 1px rgba(255,255,255,0.07);
+  }
+
+  #flash-overlay {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: 95;
+    opacity: 0;
+    transition: opacity 0.24s ease;
+  }
+  .shake-sm { animation: shakeSm 0.3s cubic-bezier(.36,.07,.19,.97) both; }
+  .shake-lg { animation: shakeLg 0.48s cubic-bezier(.36,.07,.19,.97) both; }
+  @keyframes shakeSm {
+    0%, 100% { transform: translate3d(0,0,0); }
+    25% { transform: translate3d(-4px, 2px, 0); }
+    50% { transform: translate3d(4px, -2px, 0); }
+    75% { transform: translate3d(-3px, 1px, 0); }
+  }
+  @keyframes shakeLg {
+    0%, 100% { transform: translate3d(0,0,0); }
+    15% { transform: translate3d(-11px, 6px, 0); }
+    35% { transform: translate3d(10px, -7px, 0); }
+    55% { transform: translate3d(-8px, -4px, 0); }
+    75% { transform: translate3d(7px, 5px, 0); }
+  }
+
+  /* ==================== COVER / TITLE SCREEN ==================== */
+  #title-screen {
+    position: absolute;
+    inset: 0;
+    z-index: 80;
+    background: #050306;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #title-screen.hidden { display: none; }
+
+  #cover-art-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 240px;
+    width: 100%;
+    overflow: hidden;
+  }
+  #cover-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .cover-top-vignette {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    padding: calc(18px + var(--safe-top)) 18px 28px;
+    background: linear-gradient(180deg, rgba(3,2,4,0.92) 0%, rgba(3,2,4,0.55) 60%, rgba(3,2,4,0) 100%);
+    text-align: center;
+    pointer-events: none;
+  }
+  .cover-realm-tag {
+    font-family: var(--font-serif);
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: #d92b3a;
+    margin-bottom: 6px;
+    opacity: 0.92;
+  }
+  .cover-title {
+    font-family: var(--font-serif);
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: 6px;
+    color: #f4eae6;
+    margin: 0;
+    text-shadow: 0 0 26px rgba(201, 24, 39, 0.85), 0 3px 8px #000;
+  }
+
+  .cover-bottom-panel {
+    position: relative;
+    z-index: 3;
+    padding: 4px 20px calc(20px + var(--safe-bottom));
+    background: linear-gradient(180deg, rgba(5,3,6,0) 0%, rgba(5,3,6,0.94) 16%, #050306 100%);
+    margin-top: -34px;
+  }
+  .cover-quote {
+    font-family: var(--font-serif);
+    font-size: 12.5px;
+    line-height: 1.75;
+    color: rgba(235, 72, 88, 0.9);
+    text-align: center;
+    font-style: italic;
+    margin: 0 auto 12px;
+    text-shadow: 0 1px 4px #000;
+  }
+  .cover-dossier {
+    background: rgba(15, 8, 11, 0.86);
+    border: 1px solid rgba(201, 24, 39, 0.34);
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 12px;
+    line-height: 1.75;
+    color: #c7bdb8;
+    margin-bottom: 13px;
+    box-shadow: inset 0 0 22px rgba(0,0,0,0.6);
+  }
+  .cover-dossier span {
+    color: #ff5969;
+    font-weight: 600;
+  }
+  .cover-btns {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .btn-blood {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 68, 86, 0.7);
+    background: linear-gradient(180deg, #8a101c 0%, #4d060d 100%);
+    color: #fff5f6;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    cursor: pointer;
+    box-shadow: 0 5px 22px rgba(165, 12, 26, 0.45);
+  }
+  .btn-blood:active { transform: scale(0.985); filter: brightness(1.12); }
+  .btn-ghost {
+    width: 100%;
+    padding: 11px 16px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.045);
+    color: #d6cec8;
+    font-size: 13px;
+    letter-spacing: 2px;
+    cursor: pointer;
+  }
+
+  /* ==================== TOP HUD ==================== */
+  #hud {
+    position: relative;
+    z-index: 35;
+    height: calc(48px + var(--safe-top));
+    padding: var(--safe-top) 12px 0;
+    background: linear-gradient(180deg, #070508 0%, #0c0a0f 100%);
+    border-bottom: 1px solid var(--border-dim);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .hud-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .night-pill {
+    background: rgba(180, 16, 32, 0.24);
+    border: 1px solid rgba(201, 24, 39, 0.55);
+    color: #ff707e;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 5px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+  .hud-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .revive-line {
+    font-size: 11px;
+    color: #d6cbc6;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .heart { color: #e62539; font-size: 12px; transition: opacity 0.3s; }
+  .heart.lost { color: #3b3336; opacity: 0.38; }
+  .poll-line {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    color: #a69792;
+  }
+  .poll-track {
+    width: 66px;
+    height: 5px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .poll-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ab1624, #ff2e43);
+    transition: width 0.45s ease;
+  }
+  .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .hud-btn {
+    height: 30px;
+    min-width: 30px;
+    padding: 0 8px;
+    border-radius: 7px;
+    border: 1px solid rgba(255,255,255,0.13);
+    background: rgba(255,255,255,0.045);
+    color: #dfd7d2;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  /* ==================== MAIN VIEWPORT ==================== */
+  #viewport {
+    position: relative;
+    flex: 1;
+    min-height: 245px;
+    background: #050407;
+    overflow: hidden;
+  }
+  #world-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  #scene- transition-curtain {
+    position: absolute;
+    inset: 0;
+    background: #030204;
+    z-index: 20;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.36s ease;
+  }
+  #scene-curtain {
+    position: absolute;
+    inset: 0;
+    background: #030204;
+    z-index: 20;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+  #scene-curtain.dark { opacity: 1; }
+
+  #scene-banner {
+    position: absolute;
+    top: 9px;
+    left: 10px;
+    right: 10px;
+    z-index: 12;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  .loc-chip {
+    background: rgba(7, 6, 10, 0.76);
+    border: 1px solid rgba(255,255,255,0.12);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    color: #e4dbd6;
+    letter-spacing: 0.5px;
+  }
+  .map-poll-chip {
+    background: rgba(68, 7, 14, 0.8);
+    border: 1px solid rgba(255, 62, 80, 0.42);
+    padding: 4px 9px;
+    border-radius: 6px;
+    font-size: 10.5px;
+    color: #ff8c97;
+    display: none;
+  }
+
+  /* BLOOD RULE CHOICE OVERLAY */
+  #choice-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 26;
+    background: radial-gradient(circle at 50% 35%, rgba(24, 4, 8, 0.84), rgba(4, 2, 4, 0.94));
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    padding: 14px 16px;
+    overflow-y: auto;
+  }
+  #choice-overlay.active { display: flex; animation: fadeIn 0.32s ease; }
+  .blood-header {
+    font-family: var(--font-serif);
+    color: var(--blood-bright);
+    font-size: 14.5px;
+    line-height: 1.65;
+    text-align: center;
+    margin-bottom: 12px;
+    text-shadow: 0 0 14px rgba(217, 28, 43, 0.85);
+  }
+  .choice-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .choice-item {
+    width: 100%;
+    text-align: left;
+    padding: 11px 13px;
+    border-radius: 9px;
+    border: 1px solid rgba(217, 28, 43, 0.52);
+    background: rgba(24, 8, 12, 0.92);
+    color: #f4e6e8;
+    font-size: 13px;
+    line-height: 1.48;
+    cursor: pointer;
+    transition: transform 0.1s, background 0.15s;
+  }
+  .choice-item:active { transform: scale(0.985); background: rgba(130, 14, 26, 0.72); }
+  .choice-item.visited {
+    border-color: rgba(115, 25, 34, 0.35);
+    background: rgba(24, 9, 12, 0.5);
+    color: #7d484e;
+    pointer-events: none;
+  }
+  .choice-item.locked {
+    border-color: rgba(120, 115, 115, 0.22);
+    background: rgba(16, 16, 18, 0.6);
+    color: #665f61;
+    pointer-events: none;
+  }
+  .blood-foot {
+    margin-top: 11px;
+    text-align: center;
+    font-size: 11px;
+    color: #ff6e7c;
+    font-family: var(--font-serif);
+    line-height: 1.5;
+  }
+
+  /* TACTILE HAND INTERACTION OVERLAY */
+  #fp-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 28;
+    background: rgba(6, 4, 8, 0.88);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 14px 16px 18px;
+    text-align: center;
+  }
+  #fp-overlay.active { display: flex; animation: fadeIn 0.25s ease; }
+  #fp-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .fp-card {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    background: rgba(15, 12, 18, 0.95);
+    border: 1px solid rgba(255, 75, 92, 0.42);
+    border-radius: 12px;
+    padding: 13px 14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.85);
+  }
+  .fp-title {
+    font-family: var(--font-serif);
+    font-size: 15px;
+    color: #ff6170;
+    margin-bottom: 5px;
+    font-weight: 700;
+  }
+  .fp-desc {
+    font-size: 12.5px;
+    color: #ccc1bb;
+    line-height: 1.55;
+    margin-bottom: 11px;
+  }
+  .fp-btn {
+    padding: 11px 20px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 75, 92, 0.72);
+    background: linear-gradient(180deg, #96111f, #570710);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    width: 100%;
+  }
+  .fp-progress {
+    width: 100%;
+    height: 10px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 5px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .fp-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #cf192a, #ff6170);
+    transition: width 0.12s ease;
+  }
+  .fp-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .fp-piece {
+    padding: 10px 6px;
+    border-radius: 6px;
+    border: 1.5px dashed #8a7f75;
+    background: #e3dcd0;
+    color: #1c1817;
+    font-family: var(--font-serif);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .fp-piece.used {
+    background: #332d30;
+    color: #807673;
+    border-color: #4c4346;
+    pointer-events: none;
+  }
+  .fp-slider-wrap {
+    position: relative;
+    width: 100%;
+    height: 44px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255, 70, 88, 0.55);
+    border-radius: 22px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .fp-slider-fill {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 0%;
+    background: linear-gradient(90deg, rgba(185,15,30,0.4), rgba(255,46,67,0.8));
+  }
+  .fp-slider-label {
+    position: relative;
+    z-index: 2;
+    font-size: 12.5px;
+    color: #ffe8ea;
+    pointer-events: none;
+  }
+  .fp-slider-wrap input[type=range] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    z-index: 3;
+    cursor: pointer;
+  }
+  .lock-bar {
+    position: relative;
+    width: 100%;
+    height: 26px;
+    background: #1b181e;
+    border: 1px solid #4d4552;
+    border-radius: 13px;
+    margin-bottom: 11px;
+    overflow: hidden;
+  }
+  .lock-sweet {
+    position: absolute;
+    top: 0; bottom: 0;
+    left: 36%; width: 28%;
+    background: rgba(212, 163, 89, 0.35);
+    border-left: 2px solid #f2c97d;
+    border-right: 2px solid #f2c97d;
+  }
+  .lock-pin {
+    position: absolute;
+    top: 2px; bottom: 2px;
+    width: 10px;
+    border-radius: 5px;
+    background: #ff384c;
+    left: 0%;
+  }
+
+  /* ==================== LOWER STORY & EXPLORATION DECK ==================== */
+  #lower-deck {
+    position: relative;
+    z-index: 32;
+    background: var(--bg-panel);
+    border-top: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    padding-bottom: var(--safe-bottom);
+  }
+
+  #explore-deck {
+    padding: 9px 12px 8px;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #explore-deck.active { display: flex; }
+  .monologue-strip {
+    font-size: 12.5px;
+    color: #d6cdc7;
+    background: rgba(255,255,255,0.035);
+    border-left: 3px solid var(--blood);
+    padding: 7px 10px;
+    border-radius: 0 6px 6px 0;
+    line-height: 1.48;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+  }
+  .controls-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .move-pad {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pad-btn {
+    width: 56px;
+    height: 44px;
+    border-radius: 11px;
+    border: 1px solid rgba(255,255,255,0.16);
+    background: linear-gradient(180deg, #201c25 0%, #131017 100%);
+    color: #efe8e2;
+    font-size: 17px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .pad-btn:active, .pad-btn.pressed {
+    background: linear-gradient(180deg, #6e1420 0%, #3d0a11 100%);
+    border-color: rgba(255, 80, 96, 0.7);
+    transform: scale(0.96);
+  }
+  .action-pad {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .act-btn {
+    height: 44px;
+    padding: 0 10px;
+    border-radius: 11px;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.045);
+    color: #ddd4ce;
+    font-size: 11.5px;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+    min-width: 54px;
+  }
+  .act-btn span.ic { font-size: 14px; line-height: 1; }
+  .act-btn.toggled {
+    border-color: rgba(212, 163, 89, 0.8);
+    background: rgba(212, 163, 89, 0.18);
+    color: #ffe2a8;
+  }
+  .act-btn.primary-interact { min-width: 82px; }
+  .act-btn.primary-interact.ready {
+    border-color: rgba(255, 75, 92, 0.9);
+    background: linear-gradient(180deg, #91111e 0%, #54070f 100%);
+    color: #fff;
+    box-shadow: 0 0 14px rgba(201, 24, 39, 0.5);
+  }
+
+  /* Dialogue + Portrait Deck */
+  #dialogue-deck {
+    display: flex;
+    align-items: stretch;
+    min-height: 142px;
+    max-height: 176px;
+    cursor: pointer;
+    position: relative;
+  }
+  #dialogue-deck.hidden { display: none; }
+  #portrait-box {
+    width: 104px;
+    flex-shrink: 0;
+    background: radial-gradient(circle at 50% 45%, #24151c 0%, #0a080d 85%);
+    border-right: 1px solid rgba(255,255,255,0.08);
+    position: relative;
+    overflow: hidden;
+  }
+  #portrait-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .dlg-content {
+    flex: 1;
+    padding: 11px 13px 9px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .dlg-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  #speaker-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.09);
+    color: #efe5df;
+    letter-spacing: 1px;
+  }
+  #speaker-badge.sys { background: rgba(201, 24, 39, 0.24); color: #ff6170; border: 1px solid rgba(201,24,39,0.45); }
+  #speaker-badge.mom { background: rgba(255, 170, 188, 0.16); color: #ffb5c5; }
+  #speaker-badge.grandma { background: rgba(158, 102, 212, 0.22); color: #d9b8ff; }
+  #speaker-badge.dad { background: rgba(184, 146, 98, 0.22); color: #e6c69c; }
+  #speaker-badge.ghost { background: rgba(190, 0, 24, 0.36); color: #ff3b4e; }
+  .dlg-next-hint {
+    font-size: 10.5px;
+    color: #877d78;
+    animation: blink 1.35s infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:0.35;} 50%{opacity:1;} }
+  #dialogue-text {
+    font-size: 13.8px;
+    line-height: 1.66;
+    color: #ece6e1;
+    overflow-y: auto;
+    flex: 1;
+  }
+  #dialogue-text.sys { font-family: var(--font-serif); color: #ff5c6c; }
+  #dialogue-text.ghost { font-family: var(--font-serif); color: #ff3347; font-weight: 600; }
+
+  #drawer-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    padding: 7px 10px 9px;
+    border-top: 1px solid rgba(255,255,255,0.07);
+    background: #070609;
+  }
+  .drawer-btn {
+    position: relative;
+    padding: 8px 4px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.035);
+    color: #d6cec8;
+    font-size: 11.8px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+  }
+  .drawer-btn.pulse-exam {
+    border-color: rgba(255, 70, 88, 0.85);
+    background: rgba(165, 16, 30, 0.28);
+    color: #ffe3e6;
+    box-shadow: 0 0 12px rgba(201,24,39,0.4);
+  }
+  .count-pill {
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 8px;
+    background: rgba(201, 24, 39, 0.82);
+    color: #fff;
+  }
+
+  #toast {
+    position: absolute;
+    top: calc(56px + var(--safe-top));
+    left: 50%;
+    transform: translateX(-50%) translateY(-12px);
+    z-index: 92;
+    background: rgba(22, 8, 12, 0.96);
+    border: 1px solid rgba(255, 75, 92, 0.65);
+    color: #ffe6e9;
+    font-size: 12.5px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s, transform 0.22s;
+    max-width: 88%;
+    text-align: center;
+    font-family: var(--font-serif);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.8);
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* MODALS */
+  .modal-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: 75;
+    background: rgba(4, 3, 6, 0.88);
+    display: none;
+    flex-direction: column;
+    padding: calc(12px + var(--safe-top)) 12px calc(12px + var(--safe-bottom));
+  }
+  .modal-wrap.open { display: flex; animation: fadeIn 0.2s ease; }
+  .modal-card {
+    flex: 1;
+    background: #121016;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .modal-head {
+    padding: 13px 15px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-head h3 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 15.5px;
+    color: #f3e9e4;
+  }
+  .close-x {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.06);
+    color: #ddd;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .modal-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 13px 15px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .modal-foot {
+    padding: 11px 15px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .q-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 10px;
+    padding: 11px 12px;
+    margin-bottom: 11px;
+  }
+  .q-card.locked { opacity: 0.42; border-style: dashed; }
+  .q-title { font-size: 13.5px; font-weight: 600; margin-bottom: 8px; color: #f2e8e2; }
+  .q-tag {
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(212,163,89,0.18);
+    color: #efc77d;
+    margin-left: 6px;
+  }
+  .q-opt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(0,0,0,0.26);
+    font-size: 12.8px;
+    color: #d6cdc8;
+    margin-bottom: 6px;
+    cursor: pointer;
+  }
+  .q-opt.sel {
+    border-color: rgba(255, 70, 88, 0.75);
+    background: rgba(180, 18, 32, 0.28);
+    color: #fff;
+  }
+  .q-dot {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    border: 1.5px solid #8c817c;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    flex-shrink: 0;
+  }
+  .q-opt.multi .q-dot { border-radius: 4px; }
+  .q-opt.sel .q-dot { border-color: #ff5465; background: #c91827; color: #fff; }
+  .q-input {
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: #09080c;
+    color: #fff;
+    font-size: 13px;
+    margin-bottom: 7px;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip-btn {
+    font-size: 11.5px;
+    padding: 5px 9px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.06);
+    color: #d6cdc7;
+    cursor: pointer;
+  }
+  .entry-box {
+    background: rgba(255,255,255,0.035);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 10px;
+    padding: 11px 12px;
+    margin-bottom: 9px;
+  }
+  .entry-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .entry-name { font-size: 13.8px; font-weight: 600; color: #f4eae5; }
+  .entry-pill { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: rgba(212,163,89,0.16); color: #eac075; }
+  .entry-desc { font-size: 12.5px; line-height: 1.65; color: #bcaeaa; white-space: pre-line; }
+
+  #death-screen, #ending-screen {
+    position: absolute;
+    inset: 0;
+    z-index: 86;
+    background: radial-gradient(circle at 50% 35%, #38060c 0%, #070305 76%);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: calc(22px + var(--safe-top)) 20px calc(22px + var(--safe-bottom));
+    text-align: center;
+    overflow-y: auto;
+  }
+  #death-screen.open, #ending-screen.open { display: flex; animation: fadeIn 0.4s ease; }
+  #ending-screen { justify-content: flex-start; background: #070509; text-align: left; }
+  .d-tag { font-family: var(--font-serif); font-size: 12px; letter-spacing: 4px; color: #ff7885; margin-bottom: 6px; }
+  .d-title { font-family: var(--font-serif); font-size: 27px; color: #ff3044; margin: 0 0 12px; text-shadow: 0 0 22px rgba(255,46,67,0.85); }
+  .d-desc { font-size: 13px; line-height: 1.7; color: #e0d2d4; max-width: 330px; margin-bottom: 14px; }
+  .d-log {
+    width: 100%; max-width: 320px;
+    background: rgba(0,0,0,0.56);
+    border: 1px solid rgba(255,56,76,0.38);
+    border-radius: 9px;
+    padding: 11px 13px;
+    font-family: var(--font-serif);
+    font-size: 12.2px;
+    line-height: 1.75;
+    color: #ff8590;
+    text-align: left;
+    margin-bottom: 16px;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+</style>
+</head>
+<body>
+<div id="app-shell">
+  <div id="flash-overlay"></div>
+  <div id="toast"></div>
+
+  <!-- PURE HORROR ATMOSPHERIC COVER SCREEN -->
+  <div id="title-screen">
+    <div id="cover-art-wrap">
+      <canvas id="cover-canvas"></canvas>
+      <div class="cover-top-vignette">
+        <div class="cover-realm-tag">【 沉浸式互动游戏 · 乱葬岗 】</div>
+        <h1 class="cover-title">妈妈控制的家</h1>
+      </div>
+    </div>
+
+    <div class="cover-bottom-panel">
+      <div class="cover-quote">“为什么会变成这样！！我恨你们，我明明已经很努力了，都怪你！”</div>
+      <div class="cover-dossier">
+        • 玩家身份：<span>姜梨</span>（扮演妈妈乖巧的女儿，放学后快快回家）<br>
+        • 生存时限：<span>4 天夜晚</span>（请在四天内逃出副本）<br>
+        • 副本任务：完成《妈妈控制的家》十道考核题，总分须达 <span>90分及以上</span><br>
+        • 可复活次数：<span>3 次</span> ｜ 警告：<span>游戏失败玩家在现实世界也会死亡</span>
+      </div>
+      <div class="cover-btns">
+        <button id="btn-continue" class="btn-blood" style="display:none;" onclick="continueSavedGame()">继续未完的夜晚</button>
+        <button id="btn-newgame" class="btn-blood" onclick="startNewGame()">进入副本</button>
+        <button class="btn-ghost" onclick="openMenuModal()">结局收集与设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP HUD -->
+  <header id="hud">
+    <div class="hud-left">
+      <span id="night-pill" class="night-pill">第一夜</span>
+      <div class="hud-stats">
+        <div class="revive-line">
+          <span>复活</span>
+          <span id="hearts-box">
+            <span class="heart">♥</span><span class="heart">♥</span><span class="heart">♥</span>
+          </span>
+        </div>
+        <div class="poll-line">
+          <span>污染</span>
+          <div class="poll-track"><div id="poll-fill" class="poll-fill"></div></div>
+          <span id="poll-num">0%</span>
+        </div>
+      </div>
+    </div>
+    <div class="hud-right">
+      <button id="btn-sound" class="hud-btn" onclick="toggleSound()">🔊</button>
+      <button class="hud-btn" onclick="openMenuModal()">☰</button>
+    </div>
+  </header>
+
+  <!-- MAIN INTERACTIVE VIEWPORT -->
+  <main id="viewport">
+    <canvas id="world-canvas"></canvas>
+    <div id="scene-curtain"></div>
+
+    <div id="scene-banner">
+      <span id="loc-chip" class="loc-chip">老旧居民楼 · 五楼</span>
+      <span id="map-poll-chip" class="map-poll-chip">地图污染 50%</span>
+    </div>
+
+    <!-- Blood Rule Choices -->
+    <div id="choice-overlay">
+      <div id="blood-header" class="blood-header"></div>
+      <div id="choice-stack" class="choice-stack"></div>
+      <div id="blood-foot" class="blood-foot"></div>
+    </div>
+
+    <!-- Tactile Hand Interaction Overlay -->
+    <div id="fp-overlay">
+      <canvas id="fp-canvas"></canvas>
+      <div id="fp-card" class="fp-card"></div>
+    </div>
+  </main>
+
+  <!-- LOWER STORY & EXPLORATION DECK -->
+  <section id="lower-deck">
+    <div id="explore-deck">
+      <div id="monologue-strip" class="monologue-strip">楼道里静得发慌……我得先看看周围有什么线索。</div>
+      <div class="controls-row">
+        <div class="move-pad">
+          <button id="btn-left" class="pad-btn" aria-label="向左走">◀</button>
+          <button id="btn-right" class="pad-btn" aria-label="向右走">▶</button>
+        </div>
+        <div class="action-pad">
+          <button id="btn-sneak" class="act-btn" onclick="toggleSneak()">
+            <span class="ic">🧎</span><span>放轻脚步</span>
+          </button>
+          <button id="btn-light" class="act-btn" onclick="toggleFlashlight()">
+            <span class="ic">🔦</span><span>凝视打量</span>
+          </button>
+          <button id="btn-interact" class="act-btn primary-interact" onclick="triggerInteract()">
+            <span class="ic">🖐️</span><span id="interact-label">查看</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dialogue & Live Character Bust -->
+    <div id="dialogue-deck" onclick="advanceDialogue()">
+      <div id="portrait-box">
+        <canvas id="portrait-canvas"></canvas>
+      </div>
+      <div class="dlg-content">
+        <div class="dlg-top">
+          <span id="speaker-badge">我</span>
+          <span id="dlg-hint" class="dlg-next-hint">点击继续 ▾</span>
+        </div>
+        <div id="dialogue-text"></div>
+      </div>
+    </div>
+
+    <nav id="drawer-bar">
+      <button id="btn-open-exam" class="drawer-btn" onclick="openExamModal()">
+        📝 考核试卷 <span id="pill-exam" class="count-pill">5/10</span>
+      </button>
+      <button class="drawer-btn" onclick="openInvModal()">
+        🎒 口袋书包 <span id="pill-inv" class="count-pill">0</span>
+      </button>
+      <button class="drawer-btn" onclick="openClueModal()">
+        📂 记忆笔记 <span id="pill-clue" class="count-pill">0</span>
+      </button>
+    </nav>
+  </section>
+
+  <!-- EXAM MODAL -->
+  <div id="exam-modal" class="modal-wrap">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>妈妈控制的家 · 考核试卷</h3>
+        <button class="close-x" onclick="closeModal('exam-modal')">✕</button>
+      </div>
+      <div id="exam-scroll" class="modal-scroll"></div>
+      <div class="modal-foot">
+        <button id="btn-submit-exam" class="btn-blood" onclick="submitExam()">确认交卷</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INVENTORY MODAL -->
+  <div id="inv-modal" class="modal-wrap">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>随身携带的物品</h3>
+        <button class="close-x" onclick="closeModal('inv-modal')">✕</button>
+      </div>
+      <div id="inv-scroll" class="modal-scroll"></div>
+    </div>
+  </div>
+
+  <!-- CLUES MODAL -->
+  <div id="clue-modal" class="modal-wrap">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>已掌握的线索笔记</h3>
+        <button class="close-x" onclick="closeModal('clue-modal')">✕</button>
+      </div>
+      <div id="clue-scroll" class="modal-scroll"></div>
+    </div>
+  </div>
+
+  <!-- MENU & ENDING GALLERY MODAL -->
+  <div id="menu-modal" class="modal-wrap">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>结局收集与声音设置</h3>
+        <button class="close-x" onclick="closeModal('menu-modal')">✕</button>
+      </div>
+      <div id="menu-scroll" class="modal-scroll"></div>
+    </div>
+  </div>
+
+  <!-- DEATH OVERLAY -->
+  <div id="death-screen">
+    <div class="d-tag">【 达成死亡结局 】</div>
+    <h2 id="d-title" class="d-title">妈妈的斩首</h2>
+    <div id="d-desc" class="d-desc"></div>
+    <div id="d-log" class="d-log"></div>
+    <button id="btn-death-next" class="btn-blood" style="max-width:280px;" onclick="handleDeathReload()">正在为玩家读档……</button>
+  </div>
+
+  <!-- ENDING OVERLAY -->
+  <div id="ending-screen"></div>
+</div>
+
+<script>
+/* ============================================================================
+   1. HORROR AUDIO & HAPTICS
+============================================================================ */
+const AudioFX = (() => {
+  let ctx = null;
+  let enabled = true;
+  let drone = null;
+  let hbTimer = null;
+
+  function init() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) ctx = new AC();
+    }
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+  }
+
+  function vib(p) {
+    if (enabled && navigator.vibrate) {
+      try { navigator.vibrate(p); } catch (e) {}
+    }
+  }
+
+  function startAmbient(poll = 0) {
+    if (!enabled) return;
+    init();
+    if (!ctx) return;
+    stopAmbient();
+    try {
+      const osc = ctx.createOscillator();
+      const lfo = ctx.createOscillator();
+      const lfoG = ctx.createGain();
+      const flt = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+
+      osc.type = 'sawtooth';
+      osc.frequency.value = poll >= 80 ? 43 : (poll >= 50 ? 50 : 57);
+      flt.type = 'lowpass';
+      flt.frequency.value = poll >= 80 ? 145 : 92;
+      lfo.frequency.value = poll >= 80 ? 0.58 : 0.2;
+      lfoG.gain.value = 15;
+      g.gain.value = poll >= 80 ? 0.04 : 0.022;
+
+      lfo.connect(lfoG); lfoG.connect(flt.frequency);
+      osc.connect(flt); flt.connect(g); g.connect(ctx.destination);
+      osc.start(); lfo.start();
+      drone = { osc, lfo };
+    } catch (e) {}
+
+    const bpm = poll >= 80 ? 106 : (poll >= 50 ? 76 : 0);
+    if (bpm > 0) {
+      hbTimer = setInterval(() => {
+        if (!enabled || !ctx) return;
+        thump(0.12);
+        setTimeout(() => thump(0.08), 175);
+      }, Math.round(60000 / bpm));
+    }
+  }
+
+  function stopAmbient() {
+    if (drone) {
+      try { drone.osc.stop(); drone.lfo.stop(); } catch (e) {}
+      drone = null;
+    }
+    if (hbTimer) { clearInterval(hbTimer); hbTimer = null; }
+  }
+
+  function thump(v) {
+    if (!enabled || !ctx) return;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(65, t);
+    o.frequency.exponentialRampToValueAtTime(26, t + 0.16);
+    g.gain.setValueAtTime(v, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + 0.19);
+  }
+
+  function play(name) {
+    if (!enabled) return;
+    init();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+
+    if (name === 'step') {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(108 + Math.random() * 24, t);
+      o.frequency.exponentialRampToValueAtTime(40, t + 0.06);
+      g.gain.setValueAtTime(state && state.sneaking ? 0.022 : 0.058, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t); o.stop(t + 0.075);
+    } else if (name === 'tick') {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(500 + Math.random() * 65, t);
+      g.gain.setValueAtTime(0.011, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.024);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t); o.stop(t + 0.028);
+    } else if (name === 'sys') {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(840, t);
+      o.frequency.setValueAtTime(620, t + 0.08);
+      g.gain.setValueAtTime(0.06, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t); o.stop(t + 0.28);
+      vib(20);
+    } else if (name === 'blood') {
+      [110, 116.5, 164.8].forEach(f => {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(f, t);
+        o.frequency.linearRampToValueAtTime(f * 0.91, t + 0.65);
+        g.gain.setValueAtTime(0.032, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.7);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t); o.stop(t + 0.72);
+      });
+      vib([25, 35, 25]);
+    } else if (name === 'knock') {
+      for (let i = 0; i < 3; i++) {
+        const st = t + i * 0.22;
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(132, st);
+        o.frequency.exponentialRampToValueAtTime(40, st + 0.12);
+        g.gain.setValueAtTime(0.24, st);
+        g.gain.exponentialRampToValueAtTime(0.001, st + 0.14);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(st); o.stop(st + 0.15);
+      }
+      vib([45, 80, 45, 80, 50]);
+    } else if (name === 'scare' || name === 'slash') {
+      const len = Math.floor(ctx.sampleRate * 0.32);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const flt = ctx.createBiquadFilter();
+      flt.type = 'bandpass';
+      flt.frequency.setValueAtTime(name === 'slash' ? 2200 : 900, t);
+      flt.frequency.exponentialRampToValueAtTime(220, t + 0.3);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.24, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.31);
+      src.connect(flt); flt.connect(g); g.connect(ctx.destination);
+      src.start(t);
+      vib([90, 40, 150]);
+    } else if (name === 'unlock') {
+      [523.25, 659.25, 783.99].forEach((f, idx) => {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(f, t + idx * 0.075);
+        g.gain.setValueAtTime(0.055, t + idx * 0.075);
+        g.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.075 + 0.32);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t + idx * 0.075); o.stop(t + idx * 0.075 + 0.34);
+      });
+      vib(30);
+    } else if (name === 'zap') {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'square';
+      o.frequency.setValueAtTime(180, t);
+      o.frequency.linearRampToValueAtTime(38, t + 0.35);
+      g.gain.setValueAtTime(0.14, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t); o.stop(t + 0.4);
+      vib([60, 30, 80]);
+    }
+  }
+
+  function toggle() {
+    enabled = !enabled;
+    document.getElementById('btn-sound').textContent = enabled ? '🔊' : '🔇';
+    if (!enabled) stopAmbient();
+    else startAmbient(state ? state.mapPollution : 0);
+    return enabled;
+  }
+
+  return { init, play, startAmbient, stopAmbient, toggle, isEnabled: () => enabled };
+})();
+
+function toggleSound() { AudioFX.toggle(); }
+
+/* ============================================================================
+   2. EXAM PAPER QUESTIONS, ENDINGS & STATE
+============================================================================ */
+const EXAM_QUESTIONS = [
+  { id: 1, type: 'single', label: '单选', title: '1. 请问你是？',
+    options: [{k:'A',t:'A. 独生女。'},{k:'B',t:'B. 你有一个哥哥。'},{k:'C',t:'C. 你有一个姐姐。'},{k:'D',t:'D. 你是妈妈唯一的孩子。'}], answer: 'B' },
+  { id: 2, type: 'single', label: '单选', title: '2. 爸爸喜欢把东西藏在哪？',
+    options: [{k:'A',t:'A. 床垫下。'},{k:'B',t:'B. 爸爸不喜欢藏东西。'},{k:'C',t:'C. 鞋垫。'},{k:'D',t:'D. 车里。'}], answer: 'C' },
+  { id: 3, type: 'single', label: '单选', title: '3. 外婆在寻找什么？',
+    options: [{k:'A',t:'A. 一个腐烂的头。'},{k:'B',t:'B. 一个人。'},{k:'C',t:'C. 一张照片。'},{k:'D',t:'D. 一包粉末。'}], answer: 'B' },
+  { id: 4, type: 'multi', label: '多选', title: '4. 妈妈一直隐瞒的秘密是什么？',
+    options: [{k:'A',t:'A. 妈妈藏起了一个东西。'},{k:'B',t:'B. 妈妈想要除掉不听话的你。'},{k:'C',t:'C. 妈妈做的饭。'},{k:'D',t:'D. 妈妈没有亲人。'}], answer: ['A','B','C','D'] },
+  { id: 5, type: 'single', label: '判断', title: '5. 你在故事的最后活下来了吗？',
+    options: [{k:'A',t:'A. 是。'},{k:'B',t:'B. 否。'}], answer: 'B' },
+  { id: 6, type: 'multi', label: '多选', title: '6. 爸爸最想做的事情是什么？',
+    options: [{k:'A',t:'A. 除掉妈妈。'},{k:'B',t:'B. 把你卖掉换钱。'},{k:'C',t:'C. 除掉外婆。'},{k:'D',t:'D. 了结自己。'}], answer: ['A','B','C'] },
+  { id: 7, type: 'single', label: '单选', title: '7. 你的哥哥在学习方面是？',
+    options: [{k:'A',t:'A. 学霸。'},{k:'B',t:'B. 学渣。'}], answer: 'B' },
+  { id: 8, type: 'single', label: '判断', title: '8. 妈妈的眼角有一颗痣吗？',
+    options: [{k:'A',t:'A. 是。'},{k:'B',t:'B. 否。'}], answer: 'B' },
+  { id: 9, type: 'single', label: '单选', title: '9. 最后的火是谁放的？',
+    options: [{k:'A',t:'A. 爸爸。'},{k:'B',t:'B. 妈妈。'},{k:'C',t:'C. 外婆。'},{k:'D',t:'D. 你。'}], answer: 'D' },
+  { id: 10, type: 'fill', label: '填空', title: '10. 哥哥最想要的是什么？',
+    chips: ['想让妈妈永远开心', '离开这个家', '考出好成绩', '得到爸爸的认可'], keywords: ['妈妈', '开心'] }
+];
+
+const GALLERY_ITEMS = [
+  { id: 'death_behead', cat: '死亡结局', name: '妈妈的斩首' },
+  { id: 'death_heart', cat: '死亡结局', name: '外婆的执念' },
+  { id: 'death_split', cat: '死亡结局', name: '妈妈的一分为二' },
+  { id: 'ach_rage', cat: '副本成就', name: '妈妈的暴怒' },
+  { id: 'ach_star', cat: '隐藏成就', name: '死亡之星（跳过牌）' },
+  { id: 'end_90', cat: '通关结局', name: '错题回顾（90分逃出副本）' },
+  { id: 'end_100', cat: '隐藏结局', name: '全部真相（100分满分通关）' }
+];
+
+const SAVE_KEY = 'lzg_mom_home_v3_save';
+const META_KEY = 'lzg_mom_home_v3_meta';
+
+let state = null;
+let meta = loadMeta();
+
+function loadMeta() {
+  try { const r = localStorage.getItem(META_KEY); if (r) return JSON.parse(r); } catch (e) {}
+  return { unlocked: [] };
+}
+function unlockMeta(id) {
+  if (!meta.unlocked.includes(id)) {
+    meta.unlocked.push(id);
+    try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch (e) {}
+  }
+}
+
+function newGameState() {
+  return {
+    phase: 'prologue_street',
+    room: 'street_night',
+    night: 0,
+    revives: 3,
+    pollution: 0,
+    mapPollution: 0,
+    playerX: 160,
+    playerDir: 1,
+    sneaking: false,
+    flashlight: false,
+    aimX: 0.52,
+    aimY: 0.25,
+    unlockedQ: [1, 2, 3, 4, 5],
+    answers: {},
+    items: [],
+    clues: [],
+    flags: {},
+    visitedHubs: {},
+    night2Deaths: 0,
+    canSubmitExam: false
+  };
+}
+
+function saveProgress() {
+  if (!state) return;
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function loadProgress() {
+  try { const r = localStorage.getItem(SAVE_KEY); if (r) return JSON.parse(r); } catch (e) {}
+  return null;
+}
+
+/* ============================================================================
+   3. HIGH-DETAIL CHIAROSCURO CHARACTER RENDERING & HORROR COVER TABLEAU
+============================================================================ */
+function makeBodyGrad(ctx, x0, x1, cLit, cMid, cDark, cRim) {
+  const g = ctx.createLinearGradient(x0, 0, x1, 0);
+  g.addColorStop(0, cRim || cDark);
+  g.addColorStop(0.24, cDark);
+  g.addColorStop(0.7, cMid);
+  g.addColorStop(0.92, cLit);
+  g.addColorStop(1, cRim || '#ff4d5e');
+  return g;
+}
+
+function drawHorrorEye(ctx, ex, ey, w, h, pupilDx, blink, darkRingCol, irisCol) {
+  ctx.save();
+  ctx.translate(ex, ey);
+  ctx.fillStyle = darkRingCol || 'rgba(40, 16, 24, 0.52)';
+  ctx.beginPath();
+  ctx.ellipse(0, 0.8, w * 1.48, h * 1.68, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (blink < 0.28) {
+    ctx.strokeStyle = '#1c1317';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(-w, 0); ctx.lineTo(w, 0.4); ctx.stroke();
+    ctx.restore();
+    return;
+  }
+  ctx.fillStyle = '#ded6d1';
+  ctx.beginPath();
+  ctx.ellipse(0, 0, w, h * blink, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = irisCol || '#1a1115';
+  ctx.beginPath();
+  ctx.arc(pupilDx, 0, Math.min(w * 0.62, h * blink * 0.85), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#050304';
+  ctx.beginPath();
+  ctx.arc(pupilDx, 0, Math.min(w * 0.32, h * blink * 0.5), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.82)';
+  ctx.beginPath();
+  ctx.arc(pupilDx + 0.8, -0.7, 0.72, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#160e12';
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.arc(0, 0.4, w, Math.PI * 1.08, Math.PI * 1.92);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawCharacterRig(ctx, charType, x, floorY, opts = {}) {
+  const t = performance.now() * 0.001;
+  const dir = opts.dir || 1;
+  const scale = opts.scale || 1;
+  const pose = opts.pose || 'idle';
+  const walkPhase = opts.walkPhase || (t * 6);
+  const breathe = Math.sin(t * 2.3 + (opts.seed || 0)) * 1.5;
+  const rimCol = opts.customRim || ((state && state.mapPollution >= 50) ? 'rgba(235, 35, 58, 0.65)' : 'rgba(215, 175, 120, 0.35)');
+
+  ctx.save();
+  ctx.translate(x, floorY);
+
+  const shG = ctx.createRadialGradient(0, 1, 3, 0, 1, 30 * scale);
+  shG.addColorStop(0, 'rgba(0,0,0,0.8)');
+  shG.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = shG;
+  ctx.beginPath();
+  ctx.ellipse(0, 2, 30 * scale, 9 * scale, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.scale(dir * scale, scale);
+
+  if (charType === 'xiaoxi') {
+    const isSneak = pose === 'sneak';
+    const isLedge = pose === 'ledge';
+    const drop = isSneak ? 17 : 0;
+    const stride = (pose === 'walk' || pose === 'sneak') ? Math.sin(walkPhase) : 0;
+    const strideCos = (pose === 'walk' || pose === 'sneak') ? Math.cos(walkPhase) : 0;
+    const shiver = (opts.shiver || (state && state.pollution >= 40)) ? Math.sin(t * 26) * 0.55 : 0;
+
+    const hipY = -58 + drop;
+    const drawSchoolLeg = (side, ph) => {
+      const sw = stride * (isSneak ? 11 : 16) * ph;
+      const lift = Math.max(0, -strideCos * ph) * 6.5;
+      const kneeX = sw * 0.55 + (isSneak ? 6 : 2);
+      const kneeY = 25 - drop * 0.45;
+      const footX = sw;
+      const footY = 53 - lift - drop;
+
+      ctx.save();
+      ctx.translate(side * 4.5, hipY);
+      ctx.strokeStyle = side === -1 ? '#121b29' : '#1b283d';
+      ctx.lineWidth = 10.5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.lineTo(kneeX, kneeY); ctx.lineTo(footX, footY);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(220, 230, 240, 0.65)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(1.5, 2); ctx.lineTo(kneeX + 1.5, kneeY); ctx.lineTo(footX + 1.5, footY - 2);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(footX, footY + 2);
+      ctx.fillStyle = '#262223';
+      ctx.fillRect(-6, 2, 18, 3);
+      ctx.fillStyle = side === -1 ? '#aba6a0' : '#d9d4cc';
+      ctx.beginPath();
+      ctx.moveTo(-5, 2); ctx.lineTo(-4, -3.5); ctx.lineTo(5, -3); ctx.lineTo(12, 0); ctx.lineTo(12, 2);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#edeae4';
+      ctx.beginPath(); ctx.arc(9.5, 0.5, 2.6, Math.PI, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      ctx.restore();
+    };
+    drawSchoolLeg(-1, -1);
+    drawSchoolLeg(1, 1);
+
+    if (opts.hasBag) {
+      ctx.save();
+      ctx.translate(-15, -102 + drop + breathe);
+      const bagG = makeBodyGrad(ctx, -9, 10, '#454d5c', '#2c323d', '#171a21', '#101217');
+      ctx.fillStyle = bagG;
+      ctx.beginPath(); ctx.roundRect(-8, 2, 17, 36, 5); ctx.fill();
+      ctx.fillStyle = '#20242c';
+      ctx.beginPath(); ctx.roundRect(-7, 17, 12, 16, 3); ctx.fill();
+      ctx.strokeStyle = '#6c7585'; ctx.lineWidth = 1;
+      ctx.strokeRect(-6, 18, 10, 4);
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.translate(-3, -98 + drop + breathe);
+    ctx.rotate(stride * 0.34);
+    ctx.strokeStyle = '#3c5169'; ctx.lineWidth = 7.5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-3, 27); ctx.stroke();
+    ctx.fillStyle = '#d4bfb6'; ctx.beginPath(); ctx.arc(-3, 29, 3.4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(shiver, -107 + drop + breathe);
+    if (isSneak) ctx.rotate(0.24);
+
+    ctx.fillStyle = '#0e0d12';
+    ctx.beginPath();
+    ctx.moveTo(-13, -18);
+    ctx.quadraticCurveTo(-21 - stride * 3.5, 5, -17 - stride * 4.5, 28);
+    ctx.lineTo(4, 24);
+    ctx.lineTo(10, -16);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = makeBodyGrad(ctx, -14, 14, '#e6edf2', '#c5d0db', '#8f9eab', rimCol);
+    ctx.beginPath(); ctx.roundRect(-13.5, 0, 27, 23, [7, 7, 0, 0]); ctx.fill();
+
+    ctx.fillStyle = makeBodyGrad(ctx, -14, 14, '#6b8eb0', '#4b6885', '#2a3c4f', rimCol);
+    ctx.beginPath(); ctx.roundRect(-13.5, 19, 27, 30, [0, 0, 5, 5]); ctx.fill();
+
+    ctx.fillStyle = '#253547';
+    ctx.fillRect(-13, 45, 26, 4);
+    ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(2, -5); ctx.lineTo(10, 0); ctx.lineTo(3, 6); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#2d3d4f'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(2, -3); ctx.lineTo(2, 48); ctx.stroke();
+    ctx.fillStyle = '#cbd4dc'; ctx.fillRect(1, 5, 2.2, 4.5);
+    ctx.fillStyle = '#9e2430'; ctx.fillRect(5.5, 11, 5.5, 3.2);
+
+    if (opts.hasBag) {
+      ctx.strokeStyle = '#232730'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(-9, 1); ctx.lineTo(-2, 28); ctx.stroke();
+    }
+
+    ctx.save();
+    ctx.translate(1.5, -18);
+    ctx.fillStyle = '#bfa89e'; ctx.fillRect(-3.8, 9, 7.6, 9);
+    ctx.fillStyle = '#9c8278'; ctx.beginPath(); ctx.ellipse(0, 10, 4.2, 2.2, 0, 0, Math.PI); ctx.fill();
+
+    const faceG = ctx.createRadialGradient(3, -2, 2, 0, 0, 16);
+    faceG.addColorStop(0, '#f2e2da');
+    faceG.addColorStop(0.72, '#dec8be');
+    faceG.addColorStop(1, '#ab9187');
+    ctx.fillStyle = faceG;
+    ctx.beginPath();
+    ctx.moveTo(-12, -5);
+    ctx.quadraticCurveTo(-13, 9, 0, 14.5);
+    ctx.quadraticCurveTo(13, 10, 12.5, -5);
+    ctx.quadraticCurveTo(12, -16, 0, -16);
+    ctx.quadraticCurveTo(-12, -16, -12, -5);
+    ctx.fill();
+
+    ctx.fillStyle = '#cfb7ad';
+    ctx.beginPath(); ctx.ellipse(-11.5, 1.5, 2.4, 4.2, -0.1, 0, Math.PI * 2); ctx.fill();
+
+    if (opts.bandaged) {
+      ctx.fillStyle = '#e3ddd5';
+      ctx.save(); ctx.rotate(-0.06);
+      ctx.fillRect(-12, -10.5, 24, 6.5);
+      ctx.strokeStyle = '#bfb6ac'; ctx.lineWidth = 0.8;
+      ctx.strokeRect(-12, -10.5, 24, 6.5);
+      ctx.fillStyle = 'rgba(155, 18, 30, 0.82)';
+      ctx.beginPath(); ctx.ellipse(4.5, -7.2, 4.2, 2.4, 0.15, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    const blink = (Math.sin(t * 1.9) > 0.96) ? 0.15 : 1;
+    drawHorrorEye(ctx, 5.2, 0.2, 3.3, 2.5, 0.7, blink, 'rgba(62,36,44,0.38)', '#26181d');
+    drawHorrorEye(ctx, -3.2, 0.4, 2.5, 2.2, 0.6, blink, 'rgba(62,36,44,0.34)', '#26181d');
+    ctx.strokeStyle = '#241c20'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(2.2, -4.5); ctx.lineTo(8.2, -3.4); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-6, -3.4); ctx.lineTo(-1, -4.3); ctx.stroke();
+    ctx.strokeStyle = 'rgba(130, 98, 90, 0.65)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(2.2, 2); ctx.lineTo(3.4, 5.2); ctx.lineTo(1.8, 5.8); ctx.stroke();
+    ctx.strokeStyle = '#8c5e5a'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(-0.5, 9.2); ctx.quadraticCurveTo(2.5, 8.5, 5.5, 9.4); ctx.stroke();
+
+    const hairG = ctx.createLinearGradient(0, -18, 0, 18);
+    hairG.addColorStop(0, '#272430');
+    hairG.addColorStop(0.5, '#15131a');
+    hairG.addColorStop(1, '#0b0a0e');
+    ctx.fillStyle = hairG;
+    ctx.beginPath();
+    ctx.arc(-0.5, -4, 14.8, Math.PI * 0.88, Math.PI * 2.08);
+    ctx.lineTo(13, 3);
+    ctx.lineTo(10, -5);
+    ctx.lineTo(7, 0);
+    ctx.lineTo(4, -7);
+    ctx.lineTo(0, -1);
+    ctx.lineTo(-4, -7);
+    ctx.lineTo(-8, 1);
+    ctx.lineTo(-11, 16);
+    ctx.lineTo(-15.5, 14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(11, -6); ctx.quadraticCurveTo(14.5, 5, 11, 17); ctx.lineTo(9, 14); ctx.quadraticCurveTo(11.5, 4, 9.5, -5);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(-1, 6);
+    let uRot = -stride * 0.36;
+    let fRot = -0.25 - Math.max(0, stride) * 0.25;
+    if (opts.holdingKey) { uRot = -0.4; fRot = -0.95; }
+    else if (opts.holdingBowl) { uRot = -0.45; fRot = -0.85; }
+    else if (opts.flashlight) { uRot = -0.35; fRot = -0.75; }
+    else if (isLedge) { uRot = -1.15; fRot = -0.2; }
+
+    ctx.rotate(uRot);
+    ctx.strokeStyle = '#d4dde6'; ctx.lineWidth = 8.2; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(1, 15); ctx.stroke();
+
+    ctx.translate(1, 15);
+    ctx.rotate(fRot);
+    ctx.strokeStyle = '#4e6c8a'; ctx.lineWidth = 7.4;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(3, 15); ctx.stroke();
+    ctx.strokeStyle = '#e6edf2'; ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.moveTo(1, 1); ctx.lineTo(3.8, 14); ctx.stroke();
+
+    ctx.fillStyle = '#ead6cc';
+    ctx.beginPath(); ctx.ellipse(4, 17, 3.8, 3.2, 0.2, 0, Math.PI * 2); ctx.fill();
+
+    if (opts.holdingKey) {
+      ctx.save();
+      ctx.translate(6, 18);
+      ctx.rotate(-(uRot + fRot));
+      ctx.strokeStyle = '#d4a359'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 10); ctx.stroke();
+      // Little dangling rabbit charm
+      ctx.fillStyle = '#dfd5c9';
+      ctx.beginPath(); ctx.ellipse(-1, 14, 3.2, 4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(-2.5, 9.5, 1.1, 3.2, -0.15, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0.5, 9.5, 1.1, 3.2, 0.15, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    } else if (opts.flashlight) {
+      ctx.fillStyle = '#2a2d33';
+      ctx.fillRect(4, 14.5, 11, 4.5);
+      ctx.fillStyle = '#ffe9a6';
+      ctx.fillRect(14.5, 14, 2, 5.5);
+    } else if (opts.holdingBowl) {
+      ctx.save();
+      ctx.translate(11, 15);
+      ctx.rotate(-(uRot + fRot));
+      ctx.fillStyle = '#e8e2d8';
+      ctx.beginPath(); ctx.arc(0, 0, 8.5, 0, Math.PI); ctx.fill();
+      ctx.strokeStyle = '#9e2a2b'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(-7.5, 2); ctx.lineTo(7.5, 2); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+    ctx.restore();
+  }
+
+  else if (charType === 'mom') {
+    const isWhite = opts.whiteDress;
+    const isChase = pose === 'chase';
+    const sway = Math.sin(t * 1.9) * 2;
+    const step = isChase ? Math.sin(t * 14) * 16 : (pose === 'walk' ? Math.sin(t * 5) * 9 : 0);
+
+    ctx.strokeStyle = '#d4c3bd'; ctx.lineWidth = 6.2; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-5, -42); ctx.lineTo(-5 - step, -4);
+    ctx.moveTo(5, -42); ctx.lineTo(5 + step, -4);
+    ctx.stroke();
+    ctx.fillStyle = '#3d0e16';
+    ctx.beginPath();
+    ctx.ellipse(-3 - step, -3, 7.5, 3.2, 0, 0, Math.PI * 2);
+    ctx.ellipse(7 + step, -3, 7.5, 3.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(0, -124 + breathe);
+    if (isChase) ctx.rotate(0.18);
+
+    ctx.fillStyle = '#0c0a10';
+    ctx.beginPath();
+    ctx.moveTo(-15, -22);
+    ctx.quadraticCurveTo(-24 - sway, 10, -20 - sway * 1.5, 44);
+    ctx.lineTo(19 - sway, 42);
+    ctx.quadraticCurveTo(22, 10, 15, -22);
+    ctx.closePath();
+    ctx.fill();
+
+    const dressG = isWhite
+      ? makeBodyGrad(ctx, -20, 20, '#ece8ec', '#cbc4cc', '#8b838f', rimCol)
+      : makeBodyGrad(ctx, -20, 20, '#d996a5', '#b36b7c', '#6e3846', rimCol);
+    ctx.fillStyle = dressG;
+    ctx.beginPath();
+    ctx.moveTo(-11, 0);
+    ctx.lineTo(11, 0);
+    ctx.lineTo(10, 25);
+    ctx.quadraticCurveTo(21 + sway, 56, 24 + sway, 85);
+    ctx.lineTo(-23 + sway, 85);
+    ctx.quadraticCurveTo(-19 + sway, 56, -9.5, 25);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = isWhite ? '#f7f4f7' : '#ebd5da';
+    ctx.beginPath();
+    ctx.moveTo(-9, 0); ctx.quadraticCurveTo(-4, 8, 0, 3); ctx.quadraticCurveTo(5, 8, 9.5, 0);
+    ctx.closePath(); ctx.fill();
+
+    ctx.strokeStyle = isWhite ? 'rgba(90,82,96,0.38)' : 'rgba(75,25,38,0.38)';
+    ctx.lineWidth = 1.2;
+    [-9, -2, 6, 13].forEach(px => {
+      ctx.beginPath(); ctx.moveTo(px * 0.6, 26); ctx.lineTo(px + sway, 84); ctx.stroke();
+    });
+    ctx.fillStyle = isWhite ? '#9e95a1' : '#783948';
+    ctx.fillRect(-10, 24, 20, 3.5);
+
+    if (opts.stained) {
+      ctx.fillStyle = 'rgba(135, 8, 20, 0.78)';
+      ctx.beginPath();
+      ctx.ellipse(7, 58, 8, 15, 0.25, 0, Math.PI * 2);
+      ctx.ellipse(-8, 71, 6, 10, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.save();
+    ctx.translate(7, 5);
+    if (isChase || opts.showProp) {
+      ctx.rotate(isChase ? (-1.65 + Math.sin(t * 15) * 0.35) : 0.32);
+      ctx.strokeStyle = isWhite ? '#dcd6dc' : '#c98594';
+      ctx.lineWidth = 6.8; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-4, 15); ctx.stroke();
+      ctx.strokeStyle = '#dfd0ca'; ctx.lineWidth = 5.5;
+      ctx.beginPath(); ctx.moveTo(-4, 15); ctx.lineTo(-9, 31); ctx.stroke();
+      ctx.save();
+      ctx.translate(-9, 32);
+      ctx.fillStyle = '#3b2319'; ctx.fillRect(-3, -2, 10, 4.2);
+      const bladeG = ctx.createLinearGradient(6, -10, 6, 8);
+      bladeG.addColorStop(0, '#7c848c'); bladeG.addColorStop(0.7, '#cfd7de'); bladeG.addColorStop(1, '#ffffff');
+      ctx.fillStyle = bladeG;
+      ctx.fillRect(6, -9, 23, 14.5);
+      ctx.fillStyle = 'rgba(155, 10, 22, 0.8)';
+      ctx.fillRect(10, 2.5, 17, 3);
+      ctx.restore();
+    }
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(0, -19);
+    ctx.rotate(opts.headTilt || (Math.sin(t * 1.15) * 0.08 + 0.11));
+    ctx.fillStyle = '#cbbab4'; ctx.fillRect(-3.6, 9, 7.2, 11);
+
+    const mFaceG = ctx.createRadialGradient(2, -3, 2, 0, 0, 17);
+    mFaceG.addColorStop(0, '#f7ece8');
+    mFaceG.addColorStop(0.7, '#dfd0ca');
+    mFaceG.addColorStop(1, '#9e8b86');
+    ctx.fillStyle = mFaceG;
+    ctx.beginPath();
+    ctx.moveTo(-12.5, -5);
+    ctx.quadraticCurveTo(-12.5, 8, 0, 16);
+    ctx.quadraticCurveTo(12.5, 8, 12.5, -5);
+    ctx.quadraticCurveTo(12, -17, 0, -17);
+    ctx.quadraticCurveTo(-12, -17, -12.5, -5);
+    ctx.fill();
+
+    if (opts.peelingFace) {
+      ctx.fillStyle = '#6e0d18';
+      ctx.beginPath();
+      ctx.moveTo(9, -6); ctx.quadraticCurveTo(14, 2, 8.5, 11); ctx.lineTo(11, 9); ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#efe0da';
+      ctx.strokeStyle = '#8c1422'; ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(9.5, -6); ctx.quadraticCurveTo(17, 2, 10, 11);
+      ctx.fill(); ctx.stroke();
+    }
+    ctx.fillStyle = '#2b191d';
+    ctx.beginPath(); ctx.arc(9.2, 1.8, 0.85, 0, Math.PI * 2); ctx.fill();
+
+    drawHorrorEye(ctx, -4.6, -1.2, 3.2, 2.2, 0.4, 1, 'rgba(55,20,32,0.52)', '#0d070a');
+    drawHorrorEye(ctx, 5.4, -1.2, 3.2, 2.2, 0.4, 1, 'rgba(55,20,32,0.52)', '#0d070a');
+    ctx.strokeStyle = 'rgba(130,105,100,0.55)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0.6, -1); ctx.lineTo(1.5, 4.5); ctx.stroke();
+    ctx.fillStyle = '#6e101c';
+    ctx.beginPath();
+    ctx.moveTo(-6, 7.2); ctx.quadraticCurveTo(0.5, 11.2, 7, 6.8); ctx.quadraticCurveTo(0.5, 14.2, -6, 7.2);
+    ctx.fill();
+
+    ctx.fillStyle = '#110e15';
+    ctx.beginPath();
+    ctx.arc(0, -5, 14.8, Math.PI * 0.92, Math.PI * 2.08);
+    ctx.lineTo(13.5, 18);
+    ctx.lineTo(10.5, 15);
+    ctx.lineTo(10, -4);
+    ctx.lineTo(2, -9);
+    ctx.lineTo(-1, -1);
+    ctx.lineTo(-3, -9);
+    ctx.lineTo(-10.5, -3);
+    ctx.lineTo(-11, 18);
+    ctx.lineTo(-14.5, 20);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    ctx.strokeStyle = isWhite ? '#e0dce0' : '#cc8b9a';
+    ctx.lineWidth = 7; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-7, 4); ctx.lineTo(-9, 17); ctx.stroke();
+    ctx.strokeStyle = '#e6d8d2'; ctx.lineWidth = 5.4;
+    ctx.beginPath(); ctx.moveTo(-9, 17); ctx.lineTo(-6, 35); ctx.stroke();
+    ctx.restore();
+  }
+
+  else if (charType === 'grandma') {
+    const isSitting = pose === 'sit_cry';
+    const sob = isSitting ? Math.abs(Math.sin(t * 4.2)) * 2.2 : breathe;
+
+    if (!isSitting) {
+      ctx.strokeStyle = '#241c29'; ctx.lineWidth = 6.5;
+      ctx.beginPath();
+      ctx.moveTo(-5, -42); ctx.lineTo(-5, -3);
+      ctx.moveTo(5, -42); ctx.lineTo(5, -3);
+      ctx.stroke();
+      ctx.fillStyle = '#17101c';
+      ctx.beginPath();
+      ctx.ellipse(-4, -3, 7.5, 3.2, 0, 0, Math.PI * 2);
+      ctx.ellipse(6, -3, 7.5, 3.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.save();
+    ctx.translate(0, isSitting ? (-66 + sob) : (-108 + sob));
+    if (isSitting) ctx.rotate(0.11);
+
+    const qpG = makeBodyGrad(ctx, -17, 19, '#73348a', '#4d1f5e', '#290d36', rimCol);
+    ctx.fillStyle = qpG;
+    ctx.strokeStyle = '#9c68ad';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    if (isSitting) {
+      ctx.roundRect(-15, 0, 31, 50, 8);
+      ctx.roundRect(-8, 37, 36, 22, 8);
+    } else {
+      ctx.moveTo(-12, 0); ctx.lineTo(12, 0); ctx.lineTo(15, 76); ctx.lineTo(-14, 76); ctx.closePath();
+    }
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = '#381347';
+    ctx.fillRect(-5, -4, 11, 5);
+    ctx.strokeStyle = '#d9b36c'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(0, -1); ctx.quadraticCurveTo(10, 9, 11, 25); ctx.stroke();
+    ctx.fillStyle = '#f0cf8d';
+    [[3,4],[8,11],[10.5,19]].forEach(([bx,by]) => {
+      ctx.beginPath(); ctx.arc(bx, by, 1.8, 0, Math.PI * 2); ctx.fill();
+    });
+
+    ctx.strokeStyle = 'rgba(217, 179, 108, 0.22)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(-4, 24, 5, 0, Math.PI * 2); ctx.arc(4, 42, 6, 0, Math.PI * 2); ctx.stroke();
+
+    ctx.save();
+    ctx.translate(2, -17);
+    if (isSitting) ctx.rotate(0.16);
+    const bunG = ctx.createRadialGradient(-12, -5, 1, -13, -4, 9);
+    bunG.addColorStop(0, '#d6d2db'); bunG.addColorStop(1, '#75707d');
+    ctx.fillStyle = bunG;
+    ctx.beginPath(); ctx.arc(-13, -4, 8.2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#6ad4ad'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(-21, -10); ctx.lineTo(-4, 1); ctx.stroke();
+    ctx.fillStyle = '#a8ffe0'; ctx.beginPath(); ctx.arc(-21, -10, 2.2, 0, Math.PI * 2); ctx.fill();
+
+    const gFace = ctx.createRadialGradient(2, -2, 2, 0, 0, 15);
+    gFace.addColorStop(0, '#dfd2cd'); gFace.addColorStop(0.75, '#c2b2ad'); gFace.addColorStop(1, '#877774');
+    ctx.fillStyle = gFace;
+    ctx.beginPath(); ctx.ellipse(0, 0, 13, 14.8, 0, 0, Math.PI * 2); ctx.fill();
+
+    ctx.strokeStyle = 'rgba(90, 70, 72, 0.48)'; ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(2, 3.5); ctx.lineTo(5.5, 8.5);
+    ctx.moveTo(1, -6.5); ctx.lineTo(8, -6);
+    ctx.stroke();
+
+    if (opts.manic) {
+      drawHorrorEye(ctx, 5, -0.8, 3.2, 2.6, 0.6, 1, 'rgba(60,15,35,0.55)', '#12050c');
+      ctx.strokeStyle = '#8f1122'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-1, 7); ctx.quadraticCurveTo(5, 13.5, 10, 6); ctx.stroke();
+    } else {
+      ctx.strokeStyle = '#2e222b'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(1.5, -0.8); ctx.quadraticCurveTo(5, 1.2, 8.5, -0.4); ctx.stroke();
+      ctx.fillStyle = 'rgba(175, 220, 255, 0.82)';
+      ctx.beginPath(); ctx.ellipse(5.2, 4.2, 1.3, 2.2, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#75585c'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(1, 8.8); ctx.quadraticCurveTo(4.5, 7.6, 7.5, 9.2); ctx.stroke();
+    }
+
+    ctx.fillStyle = '#aba6b3';
+    ctx.beginPath();
+    ctx.arc(-1, -4.5, 13.8, Math.PI * 0.88, Math.PI * 2.02);
+    ctx.quadraticCurveTo(2, -10, -10, -2);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+
+    if (opts.holdingRabbit) {
+      ctx.save();
+      ctx.translate(15, 23);
+      ctx.rotate(-0.12);
+      ctx.fillStyle = '#dfd5c9';
+      ctx.strokeStyle = '#9e9286'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.ellipse(-3.5, -17, 3.2, 11, -0.22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(4, -17, 3.2, 11, 0.16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#cfa2a8';
+      ctx.beginPath(); ctx.ellipse(4, -16.5, 1.5, 7.5, 0.16, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#dfd5c9';
+      ctx.beginPath(); ctx.arc(0, -5, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(0, 9, 9, 11.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#b01726';
+      ctx.beginPath(); ctx.arc(3.5, -5.8, 1.8, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#75685e';
+      ctx.strokeRect(-4, 5, 6, 6);
+      ctx.restore();
+    }
+
+    ctx.strokeStyle = '#5a256e'; ctx.lineWidth = 7.8; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-4, 8); ctx.lineTo(7, 25); ctx.lineTo(15, 24); ctx.stroke();
+    ctx.fillStyle = '#cfc0ba'; ctx.beginPath(); ctx.arc(17, 24, 3.4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  else if (charType === 'dad') {
+    if (pose === 'crawl') {
+      const reach = Math.sin(t * 7.5) * 6;
+      ctx.fillStyle = makeBodyGrad(ctx, -35, 15, '#594436', '#3d2e24', '#211813', rimCol);
+      ctx.beginPath(); ctx.roundRect(-36, -24, 48, 22, 6); ctx.fill();
+      ctx.fillStyle = '#cbb3a4';
+      ctx.beginPath(); ctx.arc(17, -20, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1a1718';
+      ctx.beginPath(); ctx.arc(16, -27, 12.5, Math.PI * 0.95, Math.PI * 2.05); ctx.fill();
+      drawHorrorEye(ctx, 21, -19, 3, 2.2, 0.8, 1, 'rgba(50,15,20,0.55)', '#7a0e18');
+      ctx.strokeStyle = '#cbb3a4'; ctx.lineWidth = 7.5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(10, -10); ctx.lineTo(38 + reach, -3); ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
+    const jitter = pose === 'phone' ? Math.sin(t * 28) * 1.2 : 0;
+    ctx.strokeStyle = '#1d1f26'; ctx.lineWidth = 10.8; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-6, -56); ctx.lineTo(-7, -5);
+    ctx.moveTo(6, -56); ctx.lineTo(7, -5);
+    ctx.stroke();
+
+    [[-5, -3], [9, -3]].forEach(([sx, sy]) => {
+      ctx.fillStyle = '#4f2e19';
+      ctx.beginPath(); ctx.ellipse(sx + 2, sy, 10.5, 4.4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#24140a'; ctx.fillRect(sx - 8, sy + 2, 20, 2.4);
+      ctx.fillStyle = 'rgba(255,220,185,0.25)'; ctx.beginPath(); ctx.ellipse(sx + 6, sy - 1, 3.5, 1.3, 0, 0, Math.PI * 2); ctx.fill();
+    });
+
+    ctx.save();
+    ctx.translate(jitter, -118 + breathe);
+
+    ctx.fillStyle = makeBodyGrad(ctx, -17, 17, '#634c3d', '#453429', '#261c16', rimCol);
+    ctx.beginPath(); ctx.roundRect(-16, 0, 32, 60, 6); ctx.fill();
+    ctx.fillStyle = '#c4bbb0'; ctx.fillRect(-3, 2, 9, 44);
+    ctx.fillStyle = '#1c1817'; ctx.fillRect(-14, 45, 28, 4);
+    ctx.fillStyle = '#b59759'; ctx.fillRect(1, 44.5, 5, 5);
+    ctx.fillStyle = '#33251d';
+    ctx.beginPath(); ctx.moveTo(-3, 0); ctx.lineTo(-10, 14); ctx.lineTo(-3, 22); ctx.closePath(); ctx.fill();
+
+    ctx.save();
+    ctx.translate(2, -17);
+    ctx.fillStyle = '#b39b8d'; ctx.fillRect(-4.5, 9, 9, 10);
+
+    const dFace = ctx.createRadialGradient(2, -2, 2, 0, 0, 16);
+    dFace.addColorStop(0, '#dec7b8'); dFace.addColorStop(0.75, '#bfa697'); dFace.addColorStop(1, '#826d61');
+    ctx.fillStyle = dFace;
+    ctx.beginPath();
+    ctx.roundRect(-12.5, -15, 25, 29.5, [11, 11, 9, 9]);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(42, 40, 46, 0.36)';
+    ctx.beginPath();
+    ctx.arc(0.5, 3.5, 11.8, 0.08, Math.PI * 0.92);
+    ctx.fill();
+
+    drawHorrorEye(ctx, 5.2, -1.5, 3.1, 2.1, 0.6, 1, 'rgba(38,22,28,0.58)', '#241917');
+    drawHorrorEye(ctx, -3.5, -1.5, 2.6, 2.0, 0.5, 1, 'rgba(38,22,28,0.52)', '#241917');
+    ctx.strokeStyle = '#1b181c'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(1.8, -5.2); ctx.lineTo(8.5, -4.4); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-6.8, -4.5); ctx.lineTo(-1.2, -5.2); ctx.stroke();
+    ctx.strokeStyle = '#7d6356'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(2, -1); ctx.lineTo(3.8, 4.5); ctx.lineTo(1.5, 5.2); ctx.stroke();
+    ctx.strokeStyle = '#47302c'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(-2, 9.5); ctx.lineTo(6, 8.8); ctx.stroke();
+
+    ctx.fillStyle = '#1b191f';
+    ctx.beginPath();
+    ctx.moveTo(-13, -4);
+    ctx.lineTo(-13.5, -12);
+    ctx.lineTo(-7, -17.5);
+    ctx.lineTo(1, -18.5);
+    ctx.lineTo(9, -17);
+    ctx.lineTo(13, -11);
+    ctx.lineTo(11, -7);
+    ctx.lineTo(6, -10);
+    ctx.lineTo(1, -8);
+    ctx.lineTo(-5, -10.5);
+    ctx.lineTo(-10, -7);
+    ctx.lineTo(-11, 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    ctx.strokeStyle = '#4d3a2e'; ctx.lineWidth = 8.8; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(3, 10);
+    if (pose === 'phone') {
+      ctx.lineTo(17, 0); ctx.lineTo(13, -14); ctx.stroke();
+      ctx.fillStyle = '#cfb7a8'; ctx.beginPath(); ctx.arc(13, -15, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#8ec5ff'; ctx.fillRect(10, -21, 5.5, 9.5);
+    } else {
+      ctx.lineTo(17, 22); ctx.lineTo(23, 8); ctx.stroke();
+      ctx.fillStyle = '#cfb7a8'; ctx.beginPath(); ctx.arc(23, 7, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f2eee9'; ctx.fillRect(24, 5, 9, 2.2);
+      ctx.fillStyle = '#c98842'; ctx.fillRect(23, 5, 2.5, 2.2);
+      ctx.fillStyle = (Math.sin(t * 4) > -0.2) ? '#ff5126' : '#a8220d';
+      ctx.beginPath(); ctx.arc(33.5, 6.1, 2.1, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(215, 220, 230, 0.34)'; ctx.lineWidth = 1.6;
+      const sy = (t * 16) % 24;
+      ctx.beginPath();
+      ctx.moveTo(33.5, 4 - sy * 0.25);
+      ctx.quadraticCurveTo(39, -8 - sy * 0.6, 30, -20 - sy);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+let activeSpeakerType = 'xiaoxi';
+function drawLivePortrait() {
+  const cvs = document.getElementById('portrait-canvas');
+  if (!cvs || document.getElementById('dialogue-deck').classList.contains('hidden')) return;
+  const rect = cvs.parentElement.getBoundingClientRect();
+  if (!rect.width) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (cvs.width !== Math.round(rect.width * dpr) || cvs.height !== Math.round(rect.height * dpr)) {
+    cvs.width = Math.round(rect.width * dpr);
+    cvs.height = Math.round(rect.height * dpr);
+  }
+  const ctx = cvs.getContext('2d');
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  const w = rect.width, h = rect.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const bg = ctx.createRadialGradient(w * 0.5, h * 0.4, 8, w * 0.5, h * 0.5, w * 0.9);
+  if (activeSpeakerType === 'mom' || activeSpeakerType === 'ghost') {
+    bg.addColorStop(0, '#470d19'); bg.addColorStop(1, '#09060b');
+  } else if (activeSpeakerType === 'grandma') {
+    bg.addColorStop(0, '#331745'); bg.addColorStop(1, '#09060b');
+  } else if (activeSpeakerType === 'dad') {
+    bg.addColorStop(0, '#332419'); bg.addColorStop(1, '#09060b');
+  } else if (activeSpeakerType === 'sys') {
+    bg.addColorStop(0, '#2e0810'); bg.addColorStop(1, '#050407');
+  } else {
+    bg.addColorStop(0, '#1b2c40'); bg.addColorStop(1, '#08070b');
+  }
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  const t = performance.now() * 0.001;
+  const bob = Math.sin(t * 2.2) * 1.5;
+
+  if (activeSpeakerType === 'sys') {
+    ctx.strokeStyle = 'rgba(255, 56, 76, 0.72)'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(w / 2, h / 2, 20 + Math.sin(t * 5) * 2, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#ff2e43';
+    ctx.beginPath(); ctx.arc(w / 2, h / 2, (Math.sin(t * 6) > -0.3) ? 6 : 2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    return;
+  }
+
+  const charMap = { ghost: 'xiaoxi', xiaoxi: 'xiaoxi', mom: 'mom', grandma: 'grandma', dad: 'dad' };
+  const cType = charMap[activeSpeakerType] || 'xiaoxi';
+  const yOffset = cType === 'grandma' ? (h + 38) : (h + 102);
+  drawCharacterRig(ctx, cType, w * 0.5, yOffset + bob, {
+    scale: 1.92,
+    dir: 1,
+    bandaged: state && state.night >= 2,
+    whiteDress: state && state.flags && state.flags.momWhiteDress,
+    peelingFace: state && state.flags && state.flags.sawPeelingFace,
+    stained: state && state.night >= 2,
+    holdingRabbit: true,
+    manic: state && state.phase === 'grandma_betray',
+    pose: cType === 'grandma' ? 'sit_cry' : (cType === 'dad' ? 'smoke' : 'idle')
+  });
+
+  ctx.restore();
+}
+
+/* ==================== CINEMATIC HORROR COVER TABLEAU ====================
+   Zero labels, zero dev text—a chilling dramatic composition of the family & 502! */
+const coverAsh = Array.from({ length: 28 }, () => ({
+  x: Math.random(), y: Math.random(), r: 0.9 + Math.random() * 1.8, vy: 0.02 + Math.random() * 0.04, vx: -0.015 + Math.random() * 0.03
+}));
+
+function drawCoverHorrorTableau() {
+  const cvs = document.getElementById('cover-canvas');
+  if (!cvs || document.getElementById('title-screen').classList.contains('hidden')) return;
+  const rect = cvs.parentElement.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const tw = Math.round(rect.width * dpr);
+  const th = Math.round(rect.height * dpr);
+  if (cvs.width !== tw || cvs.height !== th) { cvs.width = tw; cvs.height = th; }
+
+  const ctx = cvs.getContext('2d');
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  const w = rect.width, h = rect.height;
+  const t = performance.now() * 0.001;
+  const fy = h * 0.87;
+
+  // Deep gloomy apartment stairwell & corridor architecture
+  const wallG = ctx.createLinearGradient(0, 0, 0, fy);
+  wallG.addColorStop(0, '#0a070b');
+  wallG.addColorStop(0.55, '#1a1418');
+  wallG.addColorStop(1, '#111c17');
+  ctx.fillStyle = wallG;
+  ctx.fillRect(0, 0, w, fy);
+
+  // Peeling dark-green wainscot & exposed brick cracks
+  ctx.fillStyle = '#0f1c16';
+  ctx.fillRect(0, fy * 0.56, w, fy * 0.44);
+  ctx.fillStyle = '#070f0b';
+  ctx.fillRect(0, fy * 0.56 - 2, w, 3);
+
+  ctx.fillStyle = '#2d1414';
+  ctx.fillRect(w * 0.08, fy * 0.44, 28, 16);
+  ctx.fillStyle = '#471e1d';
+  ctx.fillRect(w * 0.08 + 2, fy * 0.44 + 2, 11, 5);
+  ctx.fillRect(w * 0.08 + 15, fy * 0.44 + 3, 10, 5);
+
+  // Perspective wet hallway floor
+  const flG = ctx.createLinearGradient(0, fy, 0, h);
+  flG.addColorStop(0, '#140f14');
+  flG.addColorStop(1, '#040305');
+  ctx.fillStyle = flG;
+  ctx.fillRect(0, fy, w, h - fy);
+
+  // Left: Cold moonlight hallway window & Dad lurking in shadow smoking
+  const winX = w * 0.14, winY = h * 0.34;
+  ctx.fillStyle = '#2e0810';
+  ctx.fillRect(winX - 32, winY, 64, 88);
+  ctx.strokeStyle = '#2b2426'; ctx.lineWidth = 4;
+  ctx.strokeRect(winX - 32, winY, 64, 88);
+  ctx.beginPath(); ctx.moveTo(winX, winY); ctx.lineTo(winX, winY + 88); ctx.stroke();
+  drawCharacterRig(ctx, 'dad', w * 0.17, fy - 4, {
+    scale: 0.96, dir: 1, pose: 'smoke', seed: 1, customRim: 'rgba(200, 35, 55, 0.5)'
+  });
+
+  // Right background: Upper staircase landing & Grandma in purple qipao weeping with rabbit
+  const stX = w * 0.72;
+  ctx.fillStyle = '#18141d';
+  for (let s = 0; s < 5; s++) {
+    ctx.fillRect(stX + s * 14, fy - 18 - s * 15, 95, 16);
+  }
+  ctx.strokeStyle = '#3d2c2e'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(stX - 6, fy - 35); ctx.lineTo(stX + 75, fy - 120); ctx.stroke();
+  drawCharacterRig(ctx, 'grandma', w * 0.82, fy - 44, {
+    scale: 0.94, dir: -1, pose: 'sit_cry', holdingRabbit: true, seed: 2, customRim: 'rgba(175, 95, 220, 0.45)'
+  });
+
+  // Center: Heavy 502 Steel Security Door AJAR with crimson light bleeding from inside!
+  const dx = w * 0.48;
+  const dw = 98, dh = fy - h * 0.24, dy = h * 0.24;
+  ctx.fillStyle = '#1d1215';
+  ctx.fillRect(dx - dw / 2 - 5, dy - 5, dw + 10, dh + 5);
+  // Crimson interior gap behind ajar door
+  const crimsonGap = ctx.createLinearGradient(dx - dw / 2, dy, dx + dw / 2, dy);
+  crimsonGap.addColorStop(0, '#090305');
+  crimsonGap.addColorStop(0.65, '#47060f');
+  crimsonGap.addColorStop(1, '#a81123');
+  ctx.fillStyle = crimsonGap;
+  ctx.fillRect(dx - dw / 2, dy, dw, dh);
+
+  // Mom standing half-emerged in the crimson doorway crack, head tilted, holding gleaming cleaver!
+  drawCharacterRig(ctx, 'mom', dx + 14, fy - 2, {
+    scale: 1.06, dir: -1, pose: 'idle', whiteDress: false, stained: true, peelingFace: true, showProp: true,
+    customRim: 'rgba(255, 45, 68, 0.82)', seed: 3
+  });
+
+  // Partially swung-open 502 door leaf casting shadow
+  ctx.fillStyle = '#361e20';
+  ctx.beginPath();
+  ctx.moveTo(dx - dw / 2, dy);
+  ctx.lineTo(dx + 4, dy + 7);
+  ctx.lineTo(dx + 4, dy + dh - 3);
+  ctx.lineTo(dx - dw / 2, dy + dh);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#211012'; ctx.lineWidth = 1.5; ctx.stroke();
+  // Doorplate 502
+  ctx.fillStyle = '#1f0f11'; ctx.fillRect(dx - 34, dy + 24, 28, 14);
+  ctx.fillStyle = '#e0cbc0'; ctx.font = 'bold 9.5px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('502', dx - 20, dy + 34);
+  ctx.fillStyle = '#7d736d'; ctx.fillRect(dx - 8, dy + dh * 0.52, 8, 3.5);
+
+  // Blinking red micro-camera lens hidden high above doorway!
+  ctx.fillStyle = (Math.sin(t * 4.5) > -0.1) ? '#ff172e' : '#4a050d';
+  ctx.beginPath(); ctx.arc(dx + 34, dy - 12, 2.6, 0, Math.PI * 2); ctx.fill();
+  if (Math.sin(t * 4.5) > -0.1) {
+    ctx.fillStyle = 'rgba(255, 23, 46, 0.22)';
+    ctx.beginPath(); ctx.arc(dx + 34, dy - 12, 9, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Foreground protagonist: Xiaoxi trembling in washed-out school uniform holding 502 rabbit key
+  drawCharacterRig(ctx, 'xiaoxi', w * 0.36, fy + 10, {
+    scale: 1.12, dir: 1, pose: 'idle', hasBag: true, holdingKey: true, shiver: true,
+    customRim: 'rgba(255, 70, 90, 0.65)', seed: 4
+  });
+
+  // Flickering overhead tungsten bulb & dramatic chiaroscuro vignette
+  const flick = (Math.sin(t * 17) > 0.93 || Math.sin(t * 7.3) > 0.96) ? 0.28 : 0.92;
+  ctx.strokeStyle = '#3a3538'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(dx, h * 0.14); ctx.lineTo(dx, dy - 16); ctx.stroke();
+  ctx.fillStyle = `rgba(240, 170, 100, ${flick})`;
+  ctx.beginPath(); ctx.arc(dx, dy - 13, 4.5, 0, Math.PI * 2); ctx.fill();
+
+  // Drifting crimson ash motes
+  coverAsh.forEach(p => {
+    p.x += p.vx * 0.008;
+    p.y += p.vy * 0.008;
+    if (p.y > 1) { p.y = 0; p.x = Math.random(); }
+    if (p.x < 0) p.x = 1;
+    if (p.x > 1) p.x = 0;
+    ctx.fillStyle = 'rgba(230, 48, 66, 0.42)';
+    ctx.beginPath(); ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2); ctx.fill();
+  });
+
+  const vig = ctx.createRadialGradient(dx, fy * 0.62, 22, dx, h * 0.52, w * 0.72);
+  vig.addColorStop(0, `rgba(210, 45, 60, ${0.12 * flick})`);
+  vig.addColorStop(0.62, 'rgba(10, 4, 8, 0.42)');
+  vig.addColorStop(1, 'rgba(4, 2, 6, 0.92)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.restore();
+}
+
+/* ============================================================================
+   4. ARCHITECTURAL ROOMS & WORLD SCENE ENGINE (With Automated Stage Blocking)
+============================================================================ */
+const ROOMS = {
+  street_night: { width: 760, minX: 80, maxX: 680, ambientDark: 0.48 },
+  corridor_5f: { width: 960, minX: 70, maxX: 890, ambientDark: 0.3 },
+  courtyard_van: { width: 960, minX: 70, maxX: 890, ambientDark: 0.34 },
+  stairs_6f: { width: 680, minX: 80, maxX: 600, ambientDark: 0.38 },
+  living_502: { width: 920, minX: 75, maxX: 845, ambientDark: 0.2 },
+  kitchen_502: { width: 680, minX: 80, maxX: 600, ambientDark: 0.24 },
+  grandma_room_502: { width: 640, minX: 80, maxX: 560, ambientDark: 0.38 },
+  basement_power: { width: 640, minX: 80, maxX: 560, ambientDark: 0.5 },
+  master_502: { width: 760, minX: 80, maxX: 680, ambientDark: 0.68 },
+  room_501: { width: 720, minX: 80, maxX: 640, ambientDark: 0.55 },
+  ledge_5f: { width: 820, minX: 75, maxX: 745, ambientDark: 0.34 },
+  my_room_502: { width: 640, minX: 80, maxX: 560, ambientDark: 0.44 },
+  specimen_501: { width: 760, minX: 80, maxX: 680, ambientDark: 0.52 }
+};
+
+const particles = Array.from({ length: 38 }, () => ({
+  x: Math.random() * 960, y: Math.random() * 400,
+  r: 0.8 + Math.random() * 1.9, vx: -8 + Math.random() * 16, vy: 6 + Math.random() * 18, a: 0.15 + Math.random() * 0.38
+}));
+
+let camX = 0;
+let camFocusX = null;
+let walkAnimClock = 0;
+let stepSoundAccum = 0;
+let autoWalkTargetX = null;
+let autoWalkInteractObj = null;
+let scriptedPlayerTargetX = null;
+let moveLeftHeld = false;
+let moveRightHeld = false;
+let worldFrozen = false;
+let sceneNPCs = [];
+let sceneProps = [];
+let currentNearestProp = null;
+let playerVelX = 0;
+
+function drawWorldScene(ctx, w, h) {
+  if (!state) return;
+  const roomKey = state.room || 'corridor_5f';
+  const room = ROOMS[roomKey] || ROOMS.corridor_5f;
+  const t = performance.now() * 0.001;
+  const poll = state.mapPollution || 0;
+
+  const floorY = Math.round(h * 0.79);
+  const ceilY = Math.round(h * 0.10);
+
+  const focusX = camFocusX !== null ? camFocusX : state.playerX;
+  const targetCamX = Math.max(0, Math.min(Math.max(0, room.width - w), focusX - w * 0.5));
+  camX += (targetCamX - camX) * 0.11;
+
+  ctx.save();
+  ctx.clearRect(0, 0, w, h);
+  ctx.save();
+  ctx.translate(-camX, 0);
+
+  if (roomKey === 'street_night') {
+    const sky = ctx.createLinearGradient(0, 0, 0, floorY);
+    sky.addColorStop(0, '#05070e'); sky.addColorStop(1, '#121622');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, room.width, floorY);
+    [[90,90,110,220],[250,65,140,245],[470,85,130,225]].forEach(([bx,by,bw,bh]) => {
+      ctx.fillStyle = '#0b0d14'; ctx.fillRect(bx, by, bw, bh);
+      ctx.fillStyle = '#6b532e';
+      for (let wy = by + 20; wy < floorY - 30; wy += 32) {
+        ctx.fillRect(bx + 18, wy, 14, 16);
+        if ((bx + wy) % 3 === 0) ctx.fillRect(bx + 54, wy, 14, 16);
+      }
+    });
+    ctx.fillStyle = '#0f1015'; ctx.fillRect(0, floorY, room.width, h - floorY);
+    [220, 560].forEach(px => {
+      ctx.fillStyle = '#252730'; ctx.fillRect(px, 35, 10, floorY - 35);
+      ctx.fillStyle = '#f2c374'; ctx.beginPath(); ctx.arc(px + 22, 52, 7, 0, Math.PI * 2); ctx.fill();
+      const cone = ctx.createRadialGradient(px + 22, 52, 5, px + 22, floorY, 170);
+      cone.addColorStop(0, 'rgba(242, 195, 116, 0.28)');
+      cone.addColorStop(1, 'rgba(242, 195, 116, 0)');
+      ctx.fillStyle = cone;
+      ctx.beginPath();
+      ctx.moveTo(px + 22, 52); ctx.lineTo(px - 110, floorY + 20); ctx.lineTo(px + 150, floorY + 20);
+      ctx.closePath(); ctx.fill();
+    });
+  }
+
+  else if (roomKey === 'corridor_5f') {
+    const darker = state.pollution >= 15;
+    const upperCol = poll >= 80 ? '#2b0a0f' : (poll >= 50 ? '#26181a' : (darker ? '#211f1e' : '#2a2927'));
+    const lowerCol = poll >= 80 ? '#1c0609' : (poll >= 50 ? '#1c1d1a' : (darker ? '#14201a' : '#1b2922'));
+    ctx.fillStyle = '#111013'; ctx.fillRect(0, 0, room.width, ceilY);
+    ctx.fillStyle = upperCol; ctx.fillRect(0, ceilY, room.width, (floorY - ceilY) * 0.56);
+    ctx.fillStyle = lowerCol; ctx.fillRect(0, ceilY + (floorY - ceilY) * 0.56, room.width, (floorY - ceilY) * 0.44);
+    ctx.fillStyle = '#0f1713'; ctx.fillRect(0, ceilY + (floorY - ceilY) * 0.56 - 2, room.width, 4);
+
+    ctx.fillStyle = poll >= 80 ? '#210509' : '#18171a';
+    ctx.fillRect(0, floorY, room.width, h - floorY);
+    ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+    for (let gx = 0; gx <= room.width; gx += 70) {
+      ctx.beginPath(); ctx.moveTo(gx, floorY); ctx.lineTo(gx - 35, h); ctx.stroke();
+    }
+
+    [[210, 82], [685, 92]].forEach(([bx, by]) => {
+      ctx.fillStyle = '#2b1615'; ctx.fillRect(bx, by, 30, 18);
+      ctx.fillStyle = '#4a2320';
+      ctx.fillRect(bx+2, by+2, 12, 6); ctx.fillRect(bx+16, by+2, 11, 6); ctx.fillRect(bx+7, by+10, 14, 6);
+    });
+    ctx.fillStyle = '#22282b'; ctx.strokeStyle = '#3f494f'; ctx.lineWidth = 1.5;
+    ctx.fillRect(435, 108, 44, 56); ctx.strokeRect(435, 108, 44, 56);
+    ctx.fillStyle = '#111517'; ctx.fillRect(441, 116, 14, 10); ctx.fillRect(459, 116, 14, 10);
+    ctx.fillStyle = (Math.sin(t * 6) > 0) ? '#ff2438' : '#4d0810';
+    ctx.beginPath(); ctx.arc(447, 136, 2.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#35b86b'; ctx.beginPath(); ctx.arc(465, 136, 2.2, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#4f1519'; ctx.strokeStyle = '#732429'; ctx.lineWidth = 1.5;
+    ctx.fillRect(712, 132, 36, 52); ctx.strokeRect(712, 132, 36, 52);
+    ctx.fillStyle = 'rgba(180, 210, 230, 0.16)'; ctx.fillRect(717, 138, 26, 22);
+
+    [[235, 135, -0.08], [256, 164, 0.12], [676, 146, -0.05]].forEach(([ax, ay, rot]) => {
+      ctx.save(); ctx.translate(ax, ay); ctx.rotate(rot);
+      ctx.fillStyle = '#bdb3a4'; ctx.fillRect(0, 0, 26, 17);
+      ctx.fillStyle = '#8f1d1d'; ctx.fillRect(3, 3, 20, 4);
+      ctx.restore();
+    });
+
+    ctx.fillStyle = poll >= 50 ? '#45070e' : '#090d16';
+    ctx.fillRect(82, 92, 86, 108);
+    ctx.strokeStyle = '#38302c'; ctx.lineWidth = 5;
+    ctx.strokeRect(82, 92, 86, 108);
+    ctx.beginPath(); ctx.moveTo(125, 92); ctx.lineTo(125, 200); ctx.moveTo(82, 146); ctx.lineTo(168, 146); ctx.stroke();
+
+    const drawDoor = (dx, numStr, isOpen) => {
+      const dw = 102, dh = floorY - 78, dy = 78;
+      ctx.fillStyle = '#2e2628'; ctx.fillRect(dx - dw/2 - 5, dy - 5, dw + 10, dh + 5);
+      ctx.fillStyle = isOpen ? '#070508' : (darker ? '#301b1d' : '#3b2325');
+      ctx.fillRect(dx - dw/2, dy, dw, dh);
+      if (!isOpen) {
+        ctx.strokeStyle = '#241416'; ctx.lineWidth = 2;
+        ctx.strokeRect(dx - dw/2 + 9, dy + 10, dw - 18, dh - 20);
+        ctx.fillStyle = '#1f1214'; ctx.fillRect(dx - 18, dy + 24, 36, 17);
+        ctx.fillStyle = '#dec9be'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(numStr, dx, dy + 36);
+        ctx.fillStyle = '#09080a'; ctx.beginPath(); ctx.arc(dx, dy + 58, 3.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#7d7570'; ctx.fillRect(dx + 24, dy + dh * 0.52, 15, 5);
+      }
+    };
+    drawDoor(340, '501', state.flags.door501Open);
+    drawDoor(550, '502', false);
+
+    ctx.fillStyle = '#2c2b2e'; ctx.strokeStyle = '#474345'; ctx.lineWidth = 1.5;
+    ctx.fillRect(625, 145, 40, 52); ctx.strokeRect(625, 145, 40, 52);
+    ctx.fillStyle = '#0e0d10'; ctx.fillRect(631, 155, 28, 4);
+    ctx.fillStyle = '#8c837e'; ctx.font = '9px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('502', 645, 180);
+
+    ctx.fillStyle = '#211f24';
+    for (let s = 0; s < 6; s++) {
+      ctx.fillRect(775 + s * 22, floorY - (s + 1) * 22, 120, 22);
+      ctx.strokeStyle = '#343038'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(782 + s * 22, floorY - (s + 1) * 22);
+      ctx.lineTo(782 + s * 22, floorY - (s + 1) * 22 - 42);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = '#5c3f3b'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(770, floorY - 58); ctx.lineTo(905, floorY - 188); ctx.stroke();
+
+    if (poll >= 80) {
+      ctx.fillStyle = 'rgba(130, 6, 18, 0.72)';
+      ctx.beginPath();
+      ctx.ellipse(240, floorY + 14, 75, 12, 0, 0, Math.PI * 2);
+      ctx.ellipse(620, floorY + 18, 95, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+      [190, 440, 710].forEach((hx, idx) => {
+        const reach = Math.sin(t * 4.5 + idx) * 9;
+        ctx.strokeStyle = '#120306'; ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(hx, 150 + idx * 18);
+        ctx.quadraticCurveTo(hx + 18, 165 + reach, hx + 8, 185 + reach);
+        ctx.stroke();
+      });
+    }
+
+    const flick = (Math.sin(t * 17) > 0.92) ? 0.25 : 0.9;
+    ctx.strokeStyle = '#444'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(550, 0); ctx.lineTo(550, 38); ctx.stroke();
+    ctx.fillStyle = poll >= 50 ? `rgba(220, 30, 50, ${flick})` : `rgba(235, 185, 105, ${flick})`;
+    ctx.beginPath(); ctx.arc(550, 43, 6, 0, Math.PI * 2); ctx.fill();
+    const glow = ctx.createRadialGradient(550, 43, 6, 550, 190, 240);
+    glow.addColorStop(0, poll >= 50 ? `rgba(180,15,30,${0.28*flick})` : `rgba(230,175,95,${0.25*flick})`);
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow; ctx.fillRect(280, 0, 540, floorY + 30);
+  }
+
+  else if (roomKey === 'courtyard_van') {
+    const sky = ctx.createLinearGradient(0, 0, 0, floorY);
+    sky.addColorStop(0, poll >= 50 ? '#5c0711' : '#080b14');
+    sky.addColorStop(1, poll >= 50 ? '#1f060a' : '#141722');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, room.width, floorY);
+
+    ctx.fillStyle = '#191316'; ctx.fillRect(260, 20, 380, floorY - 20);
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < 4; c++) {
+        const wx = 295 + c * 85, wy = 48 + r * 62;
+        ctx.fillStyle = (poll >= 80) ? '#5e0913' : '#0b080b';
+        ctx.fillRect(wx, wy, 42, 40);
+        if (poll >= 80) {
+          // Dark waving silhouettes in apartment windows!
+          ctx.fillStyle = '#070204';
+          ctx.beginPath(); ctx.arc(wx + 21, wy + 18, 6, 0, Math.PI * 2); ctx.fill();
+          ctx.fillRect(wx + 14, wy + 24, 14, 16);
+        }
+      }
+    }
+    ctx.fillStyle = '#0d0a0d'; ctx.fillRect(410, floorY - 125, 80, 125);
+    ctx.strokeStyle = '#3d3438'; ctx.lineWidth = 3; ctx.strokeRect(410, floorY - 125, 80, 125);
+
+    ctx.fillStyle = '#120d10'; ctx.fillRect(0, floorY, room.width, h - floorY);
+    if (poll >= 50) {
+      ctx.fillStyle = 'rgba(120, 8, 18, 0.65)';
+      ctx.beginPath(); ctx.ellipse(430, floorY + 12, 65, 11, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#213327'; ctx.strokeStyle = '#3d5444'; ctx.lineWidth = 2;
+    ctx.fillRect(148, floorY - 72, 54, 72); ctx.strokeRect(148, floorY - 72, 54, 72);
+    ctx.fillStyle = '#17241b'; ctx.fillRect(144, floorY - 80, 62, 10);
+
+    ctx.save();
+    ctx.translate(645, floorY - 102);
+    ctx.fillStyle = '#363840'; ctx.strokeStyle = '#525561'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(0, 8, 195, 78, 12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(225, 182, 105, 0.72)'; ctx.fillRect(18, 20, 64, 34);
+    ctx.fillStyle = '#121318'; ctx.fillRect(94, 20, 84, 34);
+    ctx.fillStyle = '#0d0d10';
+    ctx.beginPath(); ctx.arc(42, 88, 16, 0, Math.PI * 2); ctx.arc(152, 88, 16, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#2d5938';
+    [52, 62, 71].forEach(bx => ctx.fillRect(bx, 74, 5, 14));
+    ctx.restore();
+  }
+
+  else if (roomKey === 'stairs_6f') {
+    ctx.fillStyle = '#1a171f'; ctx.fillRect(0, 0, room.width, floorY);
+    ctx.fillStyle = '#131017'; ctx.fillRect(0, floorY, room.width, h - floorY);
+    ctx.fillStyle = '#24202b';
+    for (let i = 0; i < 5; i++) ctx.fillRect(60 + i * 26, floorY - i * 14, 150, 14);
+    ctx.fillStyle = '#0b0e18'; ctx.fillRect(205, 85, 72, 92);
+    ctx.strokeStyle = '#3b333d'; ctx.lineWidth = 4; ctx.strokeRect(205, 85, 72, 92);
+    if (!state.flags.grabbedMeatBag) {
+      ctx.fillStyle = '#0b0b0e'; ctx.strokeStyle = '#2d2c36'; ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(462, floorY - 26); ctx.quadraticCurveTo(476, floorY - 40, 490, floorY - 26);
+      ctx.lineTo(494, floorY); ctx.lineTo(458, floorY); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    }
+  }
+
+  else if (roomKey === 'living_502') {
+    const darkRoom = state.flags.livingDark;
+    ctx.fillStyle = darkRoom ? '#0b0a0e' : (poll >= 50 ? '#2b0b10' : '#29221d');
+    ctx.fillRect(0, ceilY, room.width, floorY - ceilY);
+    ctx.fillStyle = '#120f11'; ctx.fillRect(0, 0, room.width, ceilY);
+    ctx.fillStyle = darkRoom ? '#09080b' : '#2b1b17'; ctx.fillRect(0, floorY, room.width, h - floorY);
+
+    if (!darkRoom) {
+      ctx.fillStyle = poll >= 50 ? '#9e1726' : '#ebd09d';
+      ctx.beginPath(); ctx.ellipse(460, ceilY + 6, 44, 11, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    if (!state.flags.powerCut) {
+      const camBlink = Math.sin(t * 5) > 0;
+      ctx.fillStyle = camBlink ? '#ff172e' : '#590710';
+      ctx.beginPath(); ctx.arc(460, ceilY + 7, 3.5, 0, Math.PI * 2); ctx.fill();
+      if (state.flashlight) {
+        ctx.strokeStyle = 'rgba(255, 35, 58, 0.75)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(460, ceilY + 7, 11 + Math.sin(t * 8) * 3, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+
+    ctx.fillStyle = '#362022'; ctx.fillRect(65, 82, 82, floorY - 82);
+    ctx.fillStyle = '#1a191c'; ctx.strokeStyle = '#4a3a32'; ctx.lineWidth = 4;
+    ctx.fillRect(205, 88, 98, floorY - 88); ctx.strokeRect(205, 88, 98, floorY - 88);
+    if (!state.flags.powerCut) {
+      ctx.fillStyle = Math.cos(t * 5.5) > 0 ? '#ff172e' : '#4a060d';
+      ctx.beginPath(); ctx.arc(294, 96, 3, 0, Math.PI * 2); ctx.fill();
+    }
+
+    ctx.fillStyle = darkRoom ? 'rgba(20,18,24,0.3)' : 'rgba(220, 160, 95, 0.14)';
+    ctx.fillRect(210, 93, 88, floorY - 98);
+    ctx.strokeStyle = '#382c26'; ctx.lineWidth = 1.5;
+    for (let gy = 125; gy < floorY - 15; gy += 34) {
+      ctx.beginPath(); ctx.moveTo(207, gy); ctx.lineTo(301, gy); ctx.stroke();
+    }
+    ctx.beginPath(); ctx.moveTo(254, 90); ctx.lineTo(254, floorY); ctx.stroke();
+
+    ctx.fillStyle = '#241b18'; ctx.beginPath(); ctx.arc(435, 96, 16, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#d9d0c5'; ctx.beginPath(); ctx.arc(435, 96, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#1c1615'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(435, 96); ctx.lineTo(427, 100); ctx.moveTo(435, 96); ctx.lineTo(435, 105); ctx.stroke();
+
+    ctx.fillStyle = '#4a3533'; ctx.beginPath(); ctx.roundRect(355, floorY - 64, 148, 64, 7); ctx.fill();
+    ctx.fillStyle = '#d9d1c7'; ctx.fillRect(365, floorY - 64, 128, 8);
+    ctx.fillStyle = '#362422'; ctx.fillRect(355, floorY - 42, 16, 42); ctx.fillRect(487, floorY - 42, 16, 42);
+    ctx.fillStyle = '#3b2921'; ctx.fillRect(516, floorY - 36, 66, 36);
+    ctx.fillStyle = '#302019'; ctx.strokeStyle = '#4a3328'; ctx.lineWidth = 1.5;
+    ctx.fillRect(592, floorY - 48, 56, 48); ctx.strokeRect(592, floorY - 48, 56, 48);
+    if (state.flags.bagCheckedByMom) {
+      ctx.fillStyle = '#ebe5da'; ctx.fillRect(545, floorY - 40, 28, 4);
+    }
+
+    [[685, '次卧'], [820, '主卧']].forEach(([dx, lbl]) => {
+      ctx.fillStyle = '#382622'; ctx.fillRect(dx - 38, 90, 76, floorY - 90);
+      ctx.strokeStyle = '#241714'; ctx.lineWidth = 2; ctx.strokeRect(dx - 38, 90, 76, floorY - 90);
+      ctx.fillStyle = '#a8968e'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(lbl, dx, 82);
+    });
+  }
+
+  else if (roomKey === 'kitchen_502') {
+    ctx.fillStyle = '#23201f'; ctx.fillRect(0, 0, room.width, floorY);
+    ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+    for (let x = 0; x < room.width; x += 36) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, floorY); ctx.stroke(); }
+    for (let y = 0; y < floorY; y += 36) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(room.width, y); ctx.stroke(); }
+    ctx.fillStyle = '#191616'; ctx.fillRect(0, floorY, room.width, h - floorY);
+
+    if (!state.flags.powerCut) {
+      ctx.fillStyle = Math.sin(t * 6) > 0 ? '#ff172e' : '#4a050c';
+      ctx.beginPath(); ctx.arc(630, 38, 3.5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    ctx.fillStyle = '#2c2e33';
+    ctx.beginPath(); ctx.moveTo(215, 45); ctx.lineTo(295, 45); ctx.lineTo(315, 86); ctx.lineTo(205, 86); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#555'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(335, 118); ctx.lineTo(425, 118); ctx.stroke();
+    ctx.fillStyle = '#9aa2ab'; ctx.fillRect(352, 120, 14, 22); ctx.fillRect(388, 120, 6, 24);
+    ctx.fillStyle = '#3b281e'; ctx.fillRect(75, floorY - 58, 92, 8);
+    ctx.fillRect(84, floorY - 50, 7, 50); ctx.fillRect(152, floorY - 50, 7, 50);
+    if (state.flags.hidMomMeat) {
+      ctx.fillStyle = '#e3ddd3';
+      [92, 110, 128, 146].forEach(bx => { ctx.beginPath(); ctx.arc(bx, floorY - 61, 6, 0, Math.PI); ctx.fill(); });
+    }
+    ctx.fillStyle = '#332c2a'; ctx.fillRect(190, floorY - 82, 250, 82);
+    ctx.fillStyle = 'rgba(70, 175, 255, 0.78)';
+    ctx.fillRect(236, floorY - 84, 46, 3);
+    ctx.fillStyle = '#5c5e63'; ctx.fillRect(225, floorY - 114, 68, 32);
+    ctx.strokeStyle = 'rgba(235,235,235,0.32)'; ctx.lineWidth = 2;
+    [242, 259, 276].forEach((sx, i) => {
+      const off = Math.sin(t * 3 + i) * 5;
+      ctx.beginPath(); ctx.moveTo(sx, floorY - 118); ctx.quadraticCurveTo(sx + off, floorY - 138, sx - off, floorY - 156); ctx.stroke();
+    });
+    ctx.fillStyle = '#6b4f3b'; ctx.fillRect(328, floorY - 90, 76, 8);
+    if (!state.flags.hidMomMeat) {
+      ctx.fillStyle = '#8f131e'; ctx.beginPath(); ctx.ellipse(366, floorY - 96, 22, 10, 0, 0, Math.PI * 2); ctx.fill();
+    }
+
+    ctx.fillStyle = state.flags.fridgeOpened ? '#1f2326' : '#484d52';
+    ctx.strokeStyle = '#686e75'; ctx.lineWidth = 2;
+    ctx.fillRect(495, floorY - 175, 80, 175); ctx.strokeRect(495, floorY - 175, 80, 175);
+    ctx.beginPath(); ctx.moveTo(495, floorY - 105); ctx.lineTo(575, floorY - 105); ctx.stroke();
+  }
+
+  else if (roomKey === 'basement_power') {
+    ctx.fillStyle = '#0e0f13'; ctx.fillRect(0, 0, room.width, floorY);
+    ctx.fillStyle = '#09090c'; ctx.fillRect(0, floorY, room.width, h - floorY);
+    ctx.strokeStyle = '#332926'; ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.moveTo(0, 56); ctx.lineTo(room.width, 56); ctx.stroke();
+    ctx.fillStyle = '#242730'; ctx.strokeStyle = '#4c5161'; ctx.lineWidth = 3;
+    ctx.fillRect(305, 88, 110, 145); ctx.strokeRect(305, 88, 110, 145);
+    ctx.fillStyle = '#e0b138';
+    ctx.beginPath(); ctx.moveTo(360, 115); ctx.lineTo(342, 146); ctx.lineTo(378, 146); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#c91e2c'; ctx.lineWidth = 6;
+    ctx.beginPath();
+    if (state.flags.powerCut) {
+      ctx.moveTo(320, 233); ctx.lineTo(345, 265);
+      ctx.moveTo(395, 233); ctx.lineTo(380, 268);
+    } else {
+      ctx.moveTo(320, 233); ctx.quadraticCurveTo(360, 268, 400, 233);
+    }
+    ctx.stroke();
+  }
+
+  else if (roomKey === 'master_502') {
+    ctx.fillStyle = '#140f13'; ctx.fillRect(0, 0, room.width, floorY);
+    ctx.fillStyle = '#1c1215'; ctx.fillRect(0, floorY, room.width, h - floorY);
+    ctx.fillStyle = '#33070d'; ctx.fillRect(95, 82, 78, 106);
+    ctx.strokeStyle = '#4a383b'; ctx.lineWidth = 4; ctx.strokeRect(95, 82, 78, 106);
+
+    ctx.fillStyle = '#291f21'; ctx.strokeStyle = '#6e5649'; ctx.lineWidth = 4;
+    ctx.fillRect(325, 64, 110, 82); ctx.strokeRect(325, 64, 110, 82);
+    ctx.fillStyle = '#cfb9ac'; ctx.beginPath(); ctx.arc(358, 96, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#171820'; ctx.fillRect(346, 108, 24, 34);
+    ctx.fillStyle = '#dcd4d0'; ctx.fillRect(390, 108, 24, 34);
+    ctx.fillStyle = '#040305'; ctx.beginPath(); ctx.arc(402, 96, 12, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#381f26'; ctx.beginPath(); ctx.roundRect(285, floorY - 68, 190, 68, 6); ctx.fill();
+    ctx.save();
+    ctx.translate(565, floorY);
+    if (state.flags.chairFlipped) ctx.rotate(-1.25);
+    ctx.fillStyle = '#4d3528';
+    ctx.fillRect(-18, -52, 36, 8);
+    ctx.fillRect(-18, -92, 6, 92);
+    ctx.fillRect(12, -52, 6, 52);
+    ctx.restore();
+  }
+
+  else if (roomKey === 'ledge_5f') {
+    const abyss = ctx.createLinearGradient(0, 0, 0, h);
+    abyss.addColorStop(0, '#36070d'); abyss.addColorStop(1, '#070305');
+    ctx.fillStyle = abyss; ctx.fillRect(0, 0, room.width, h);
+    ctx.fillStyle = '#211618'; ctx.fillRect(50, 0, room.width - 100, floorY + 12);
+    ctx.fillStyle = '#3b3133'; ctx.fillRect(45, floorY, room.width - 90, 18);
+
+    [[145, '501侧卧窗', '#140f12'], [420, '外婆的窗户', '#2b1636'], [650, '拉着帘的窗户', '#2b1e24']].forEach(([wx, lbl, col]) => {
+      ctx.fillStyle = col; ctx.fillRect(wx - 44, 86, 88, 126);
+      ctx.strokeStyle = '#4d3b3e'; ctx.lineWidth = 4; ctx.strokeRect(wx - 44, 86, 88, 126);
+      ctx.fillStyle = '#d4c3c6'; ctx.font = '10.5px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(lbl, wx, 74);
+    });
+  }
+
+  else if (roomKey === 'specimen_501') {
+    ctx.fillStyle = '#17080c'; ctx.fillRect(0, 0, room.width, floorY);
+    ctx.fillStyle = '#211114'; ctx.fillRect(0, floorY, room.width, h - floorY);
+
+    const pound = Math.sin(t * 26) * (state.canSubmitExam ? 2.5 : 0);
+    ctx.fillStyle = '#301a1e'; ctx.fillRect(72 + pound, 84, 78, floorY - 84);
+
+    [245, 545].forEach((sx) => {
+      ctx.fillStyle = '#260d13'; ctx.strokeStyle = '#6e2833'; ctx.lineWidth = 3;
+      ctx.fillRect(sx - 40, 66, 80, 112); ctx.strokeRect(sx - 40, 66, 80, 112);
+      ctx.fillStyle = 'rgba(130, 22, 36, 0.55)';
+      ctx.beginPath(); ctx.arc(sx, 118, 23, 0, Math.PI * 2); ctx.fill();
+    });
+
+    ctx.save();
+    ctx.translate(395, floorY);
+    if (state.flags.cabinetToppled) {
+      ctx.rotate(1.42);
+      ctx.translate(-70, -15);
+    }
+    ctx.fillStyle = '#750e19'; ctx.strokeStyle = '#ad2635'; ctx.lineWidth = 2.5;
+    ctx.fillRect(-46, -138, 92, 138); ctx.strokeRect(-46, -138, 92, 138);
+    ctx.fillStyle = '#d4a359';
+    ctx.beginPath(); ctx.arc(-6, -69, 3.5, 0, Math.PI * 2); ctx.arc(6, -69, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    if (state.flags.cabinetToppled) {
+      ctx.fillStyle = '#e8e0d3';
+      ctx.fillRect(425, floorY - 6, 26, 6);
+      ctx.fillRect(465, floorY - 5, 22, 5);
+    }
+    ctx.strokeStyle = '#ff4d5e'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(602, floorY + 16); ctx.lineTo(648, floorY + 19); ctx.stroke();
+  }
+
+  else {
+    ctx.fillStyle = roomKey === 'grandma_room_502' ? '#1c1224' : '#161014';
+    ctx.fillRect(0, 0, room.width, floorY);
+    ctx.fillStyle = '#120c10'; ctx.fillRect(0, floorY, room.width, h - floorY);
+    ctx.fillStyle = '#2d1c22'; ctx.fillRect(120, floorY - 65, 165, 65);
+    ctx.fillStyle = '#29080f'; ctx.fillRect(450, 78, 86, 112);
+    ctx.strokeStyle = '#473338'; ctx.lineWidth = 3; ctx.strokeRect(450, 78, 86, 112);
+  }
+
+  // Subtle Diegetic World Hotspots during Free Exploration
+  let nearestProp = null;
+  let nearestDist = 9999;
+
+  if (isExploreActive()) {
+    sceneProps.forEach(p => {
+      if (p.hidden && p.hidden()) return;
+      const dx = Math.abs(state.playerX - p.x);
+      if (dx < (p.radius || 75) && dx < nearestDist) {
+        nearestDist = dx;
+        nearestProp = p;
+      }
+      const py = p.y || (floorY - 96);
+      const pulse = Math.sin(t * 3.8) * 2.5;
+      const isClose = nearestProp === p;
+
+      ctx.save();
+      ctx.translate(p.x, py + pulse);
+      ctx.fillStyle = isClose ? 'rgba(155, 16, 30, 0.92)' : 'rgba(12, 10, 15, 0.78)';
+      ctx.strokeStyle = isClose ? '#ff6b7a' : 'rgba(255, 255, 255, 0.24)';
+      ctx.lineWidth = isClose ? 1.6 : 1;
+      const labelText = (p.done && p.done()) ? `✓ ${p.label}` : p.label;
+      ctx.font = '11px sans-serif';
+      const tw = ctx.measureText(labelText).width + 18;
+      ctx.beginPath();
+      ctx.roundRect(-tw / 2, -12, tw, 23, 11);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = (p.done && p.done()) ? '#968d89' : '#f5eae4';
+      ctx.textAlign = 'center';
+      ctx.fillText(labelText, 0, 3);
+      ctx.restore();
+    });
+  }
+
+  // Render NPCs (with smooth scripted movement support!)
+  sceneNPCs.forEach(npc => {
+    if (npc.hidden && npc.hidden()) return;
+    const faceDir = npc.lookAtPlayer ? (state.playerX >= npc.x ? 1 : -1) : (npc.dir || 1);
+    drawCharacterRig(ctx, npc.type, npc.x, floorY, { ...npc, dir: faceDir });
+  });
+
+  // Render Protagonist Xiaoxi
+  const isMoving = Math.abs(playerVelX) > 0.1;
+  if (isMoving && isExploreActive()) {
+    const ringR = state.sneaking ? (13 + (t * 20) % 13) : (18 + (t * 44) % 30);
+    ctx.strokeStyle = state.sneaking ? 'rgba(140, 205, 250, 0.22)' : 'rgba(240, 185, 115, 0.26)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.ellipse(state.playerX, floorY + 2, ringR, ringR * 0.25, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  drawCharacterRig(ctx, 'xiaoxi', state.playerX, floorY, {
+    dir: state.playerDir,
+    pose: roomKey === 'ledge_5f' ? 'ledge' : (state.sneaking ? 'sneak' : (isMoving ? 'walk' : 'idle')),
+    walkPhase: walkAnimClock,
+    hasBag: state.night === 1 && !state.flags.bagCheckedByMom,
+    bandaged: state.night >= 2,
+    flashlight: state.flashlight,
+    holdingBowl: !!state.flags.carryingBowl
+  });
+
+  particles.forEach(pt => {
+    pt.x += pt.vx * 0.016;
+    pt.y += pt.vy * 0.016;
+    if (pt.y > h) { pt.y = -5; pt.x = Math.random() * room.width; }
+    if (pt.x < 0) pt.x = room.width;
+    if (pt.x > room.width) pt.x = 0;
+    ctx.fillStyle = poll >= 50 ? `rgba(220, 40, 60, ${pt.a})` : `rgba(225, 220, 210, ${pt.a * 0.55})`;
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
+  });
+
+  ctx.restore();
+
+  const darkAlpha = state.flashlight ? Math.min(0.84, room.ambientDark + 0.24) : room.ambientDark;
+  if (darkAlpha > 0.05) {
+    const playerScreenX = state.playerX - camX;
+    const playerEyeY = floorY - (state.sneaking ? 75 : 92);
+
+    if (state.flashlight) {
+      const tx = state.aimX * w;
+      const ty = state.aimY * h;
+      const maskGrad = ctx.createRadialGradient(tx, ty, 24, tx, ty, 155);
+      maskGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      maskGrad.addColorStop(0.65, 'rgba(4, 3, 7, 0.45)');
+      maskGrad.addColorStop(1, `rgba(4, 3, 7, ${darkAlpha})`);
+      ctx.fillStyle = maskGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      const beam = ctx.createLinearGradient(playerScreenX, playerEyeY, tx, ty);
+      beam.addColorStop(0, 'rgba(255, 235, 185, 0.22)');
+      beam.addColorStop(1, 'rgba(255, 235, 185, 0.03)');
+      ctx.fillStyle = beam;
+      ctx.beginPath();
+      ctx.moveTo(playerScreenX, playerEyeY + 12);
+      ctx.lineTo(tx - 48, ty - 32);
+      ctx.lineTo(tx + 48, ty + 32);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      const vig = ctx.createRadialGradient(playerScreenX, floorY - 70, 55, w * 0.5, h * 0.5, w * 0.85);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, `rgba(4, 2, 6, ${darkAlpha})`);
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, w, h);
+    }
+  }
+
+  if (state.pollution >= 20 || poll >= 50) {
+    const pAlpha = Math.min(0.46, (state.pollution / 100) * 0.38 + (poll / 100) * 0.18);
+    const pGrad = ctx.createRadialGradient(w/2, h/2, w * 0.28, w/2, h/2, w * 0.78);
+    pGrad.addColorStop(0, 'rgba(0,0,0,0)');
+    pGrad.addColorStop(1, `rgba(155, 8, 22, ${pAlpha})`);
+    ctx.fillStyle = pGrad;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  ctx.restore();
+
+  currentNearestProp = nearestProp;
+  const iBtn = document.getElementById('btn-interact');
+  const iLbl = document.getElementById('interact-label');
+  if (nearestProp && isExploreActive()) {
+    iBtn.classList.add('ready');
+    iLbl.textContent = nearestProp.actText || '查看';
+  } else {
+    iBtn.classList.remove('ready');
+    iLbl.textContent = '查看';
+  }
+}
+
+/* ============================================================================
+   5. TACTILE HANDS OVERLAY RENDERER
+============================================================================ */
+let fpSceneType = null;
+function drawFirstPersonHands() {
+  const cvs = document.getElementById('fp-canvas');
+  if (!cvs || !document.getElementById('fp-overlay').classList.contains('active')) return;
+  const rect = cvs.getBoundingClientRect();
+  if (!rect.width) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (cvs.width !== Math.round(rect.width * dpr)) {
+    cvs.width = Math.round(rect.width * dpr);
+    cvs.height = Math.round(rect.height * dpr);
+  }
+  const ctx = cvs.getContext('2d');
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  const w = rect.width, h = rect.height;
+  ctx.clearRect(0, 0, w, h);
+  const t = performance.now() * 0.001;
+  const sway = Math.sin(t * 2.4) * 3.5;
+
+  const drawSleeveHand = (sx, sy, ex, ey, side) => {
+    ctx.save();
+    ctx.strokeStyle = '#5d7c99'; ctx.lineWidth = 30; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.strokeStyle = '#dce4ec'; ctx.lineWidth = 28;
+    ctx.beginPath(); ctx.moveTo(ex - side * 8, ey + 10); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.fillStyle = '#ead6cc';
+    ctx.beginPath(); ctx.arc(ex + side * 6, ey - 10, 17, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  };
+
+  const cy = h * 0.32 + sway;
+
+  if (fpSceneType === 'hide_keys') {
+    ctx.fillStyle = '#262428'; ctx.strokeStyle = '#575054'; ctx.lineWidth = 3;
+    ctx.fillRect(w/2 - 78, cy - 68, 156, 118); ctx.strokeRect(w/2 - 78, cy - 68, 156, 118);
+    ctx.fillStyle = '#09080b'; ctx.fillRect(w/2 - 52, cy - 38, 104, 10);
+    ctx.fillStyle = '#c9a65b';
+    ctx.fillRect(w/2 - 4, cy - 16, 8, 34);
+    ctx.beginPath(); ctx.arc(w/2, cy + 20, 10, 0, Math.PI * 2); ctx.fill();
+    drawSleeveHand(w * 0.16, h * 0.68, w * 0.38, cy + 36, 1);
+    drawSleeveHand(w * 0.84, h * 0.68, w * 0.56, cy + 28, -1);
+  } else if (fpSceneType === 'puzzle_exam') {
+    ctx.fillStyle = '#e6dfd3';
+    ctx.save();
+    ctx.translate(w/2, cy);
+    ctx.rotate(-0.04);
+    ctx.fillRect(-94, -58, 188, 116);
+    ctx.fillStyle = '#b80f1d';
+    ctx.font = 'bold 18px serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(state.flags.paperFlipped ? '凭什么我不能跟你一样！！！' : '随堂测验卷 · 五十分', 0, 6);
+    ctx.restore();
+    drawSleeveHand(w * 0.12, h * 0.68, w * 0.28, cy + 44, 1);
+    drawSleeveHand(w * 0.88, h * 0.68, w * 0.72, cy + 44, -1);
+  } else if (fpSceneType === 'cut_power') {
+    ctx.strokeStyle = '#cf1d2c'; ctx.lineWidth = 12;
+    ctx.beginPath(); ctx.moveTo(w * 0.2, cy); ctx.quadraticCurveTo(w * 0.5, cy + 18, w * 0.8, cy - 6); ctx.stroke();
+    ctx.fillStyle = 'rgba(72, 168, 96, 0.82)';
+    ctx.beginPath(); ctx.moveTo(w/2 + 8, cy - 28); ctx.lineTo(w/2 + 34, cy + 10); ctx.lineTo(w/2 - 6, cy + 14); ctx.closePath(); ctx.fill();
+    drawSleeveHand(w * 0.85, h * 0.68, w * 0.58, cy + 22, -1);
+  } else if (fpSceneType === 'pick_lock') {
+    ctx.fillStyle = '#7d623c';
+    ctx.beginPath(); ctx.arc(w/2, cy, 38, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#120e0a'; ctx.fillRect(w/2 - 3, cy - 12, 6, 24);
+    ctx.strokeStyle = '#bfc7cf'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(w/2, cy); ctx.lineTo(w/2 + 48, cy + 26); ctx.stroke();
+    drawSleeveHand(w * 0.86, h * 0.68, w * 0.62, cy + 32, -1);
+  } else {
+    drawSleeveHand(w * 0.16, h * 0.68, w * 0.38, cy + 24, 1);
+    drawSleeveHand(w * 0.84, h * 0.68, w * 0.62, cy + 20, -1);
+  }
+  ctx.restore();
+}
+
+/* ============================================================================
+   6. CINEMATIC STORY ENGINE + BALANCED INTERACTIVE EXPLORATION
+   Every single line & thought is 100% in-universe ("我" / 乱葬岗血字).
+============================================================================ */
+let dialogueQueue = [];
+let typeInterval = null;
+let typingActive = false;
+let fullLineText = '';
+let onDialogueDone = null;
+let lockLoopId = null;
+
+function isExploreActive() {
+  return document.getElementById('explore-deck').classList.contains('active') &&
+    !document.getElementById('choice-overlay').classList.contains('active') &&
+    !document.getElementById('fp-overlay').classList.contains('active') &&
+    !worldFrozen;
+}
+
+function transitionRoom(roomName, playerX, locTitle, afterFade) {
+  const cur = document.getElementById('scene-curtain');
+  cur.classList.add('dark');
+  setTimeout(() => {
+    state.room = roomName;
+    if (typeof playerX === 'number') state.playerX = playerX;
+    camX = Math.max(0, state.playerX - 210);
+    if (locTitle) document.getElementById('loc-chip').textContent = locTitle;
+    if (afterFade) afterFade();
+    setTimeout(() => cur.classList.remove('dark'), 60);
+  }, 260);
+}
+
+function playDialogue(lines, callback) {
+  dialogueQueue = [...lines];
+  onDialogueDone = callback || null;
+  document.getElementById('explore-deck').classList.remove('active');
+  document.getElementById('dialogue-deck').classList.remove('hidden');
+  nextDialogueLine();
+}
+
+function nextDialogueLine() {
+  if (!dialogueQueue.length) {
+    camFocusX = null;
+    scriptedPlayerTargetX = null;
+    document.getElementById('dialogue-deck').classList.add('hidden');
+    document.getElementById('explore-deck').classList.add('active');
+    const cb = onDialogueDone;
+    onDialogueDone = null;
+    if (cb) cb();
+    return;
+  }
+  const line = dialogueQueue.shift();
+  if (line.act) line.act(); // Choreographed live stage action on this beat!
+  if (typeof line.walkTo === 'number') scriptedPlayerTargetX = line.walkTo;
+  if (typeof line.cam === 'number') camFocusX = line.cam;
+
+  const badge = document.getElementById('speaker-badge');
+  const txt = document.getElementById('dialogue-text');
+  badge.textContent = line.s || '我';
+  badge.className = line.cls || '';
+  txt.className = line.cls || '';
+  activeSpeakerType = line.p || line.cls || 'xiaoxi';
+
+  if (line.sfx) AudioFX.play(line.sfx);
+  if (line.shake) {
+    const sh = document.getElementById('app-shell');
+    sh.classList.remove('shake-sm', 'shake-lg');
+    void sh.offsetWidth;
+    sh.classList.add(line.shake === 'lg' ? 'shake-lg' : 'shake-sm');
+    if (line.shake === 'lg') flashScreen();
+  }
+
+  clearInterval(typeInterval);
+  fullLineText = line.t;
+  txt.textContent = '';
+  typingActive = true;
+  document.getElementById('dlg-hint').textContent = '……';
+
+  let i = 0;
+  typeInterval = setInterval(() => {
+    i++;
+    txt.textContent = fullLineText.slice(0, i);
+    if (i % 3 === 0) AudioFX.play('tick');
+    if (i >= fullLineText.length) {
+      clearInterval(typeInterval);
+      typingActive = false;
+      document.getElementById('dlg-hint').textContent = '点击继续 ▾';
+    }
+  }, 21);
+}
+
+function advanceDialogue() {
+  AudioFX.init();
+  if (typingActive) {
+    clearInterval(typeInterval);
+    document.getElementById('dialogue-text').textContent = fullLineText;
+    typingActive = false;
+    document.getElementById('dlg-hint').textContent = '点击继续 ▾';
+    return;
+  }
+  nextDialogueLine();
+}
+
+function setMonologue(text) { document.getElementById('monologue-strip').textContent = text; }
+function setLoc(loc) { if (loc) document.getElementById('loc-chip').textContent = loc; }
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2600);
+}
+function flashScreen(col = 'rgba(217, 28, 43, 0.48)') {
+  const f = document.getElementById('flash-overlay');
+  f.style.background = col;
+  f.style.opacity = '1';
+  setTimeout(() => { f.style.opacity = '0'; }, 190);
+}
+
+function addItem(id, name, desc) {
+  if (!state.items.find(i => i.id === id)) { state.items.push({ id, name, desc }); refreshHUD(); }
+}
+function addClue(id, name, desc) {
+  if (!state.clues.find(c => c.id === id)) { state.clues.push({ id, name, desc }); refreshHUD(); }
+}
+function unlockQ(qId) {
+  if (!state.unlockedQ.includes(qId)) {
+    state.unlockedQ.push(qId);
+    state.unlockedQ.sort((a, b) => a - b);
+    refreshHUD();
+  }
+}
+function addPoll(n) { state.pollution = Math.min(100, state.pollution + n); refreshHUD(); }
+
+function refreshHUD() {
+  if (!state) return;
+  const nNames = ['初入副本', '第一夜', '第二夜', '第三夜', '终局'];
+  document.getElementById('night-pill').textContent = nNames[state.night] || '第一夜';
+  document.querySelectorAll('#hearts-box .heart').forEach((h, i) => h.classList.toggle('lost', i >= state.revives));
+  document.getElementById('poll-fill').style.width = state.pollution + '%';
+  document.getElementById('poll-num').textContent = state.pollution + '%';
+
+  const mp = document.getElementById('map-poll-chip');
+  if (state.mapPollution > 0) {
+    mp.style.display = 'block';
+    mp.textContent = '地图污染 ' + state.mapPollution + '%';
+  } else {
+    mp.style.display = 'none';
+  }
+
+  document.getElementById('pill-exam').textContent = state.unlockedQ.length + '/10';
+  document.getElementById('pill-inv').textContent = state.items.length;
+  document.getElementById('pill-clue').textContent = state.clues.length;
+  document.getElementById('btn-open-exam').classList.toggle('pulse-exam', !!state.canSubmitExam);
+  document.getElementById('btn-sneak').classList.toggle('toggled', !!state.sneaking);
+  document.getElementById('btn-light').classList.toggle('toggled', !!state.flashlight);
+}
+
+function openBloodChoice(hubId, prompt, warn, options) {
+  AudioFX.play('blood');
+  worldFrozen = true;
+  document.getElementById('blood-header').textContent = prompt;
+  document.getElementById('blood-foot').textContent =
+    `${warn}\n【游戏可复活次数：${state.revives}。】【玩家被污染程度：${state.pollution}%。】`;
+  const stack = document.getElementById('choice-stack');
+  stack.innerHTML = '';
+  const visited = state.visitedHubs[hubId] || [];
+
+  options.forEach(opt => {
+    if (opt.hideIfLocked && opt.cond && !opt.cond()) return;
+    const btn = document.createElement('button');
+    btn.className = 'choice-item';
+    const locked = opt.locked || (opt.cond && !opt.cond());
+    const done = visited.includes(opt.k);
+    if (done) btn.classList.add('visited');
+    else if (locked) btn.classList.add('locked');
+
+    btn.textContent = opt.t;
+    btn.onclick = () => {
+      if (locked || done) return;
+      AudioFX.play('sys');
+      if (opt.once) {
+        if (!state.visitedHubs[hubId]) state.visitedHubs[hubId] = [];
+        state.visitedHubs[hubId].push(opt.k);
+      }
+      document.getElementById('choice-overlay').classList.remove('active');
+      worldFrozen = false;
+      opt.run();
+    };
+    stack.appendChild(btn);
+  });
+
+  document.getElementById('choice-overlay').classList.add('active');
+}
+
+function openFPAction(type, renderFn) {
+  fpSceneType = type;
+  worldFrozen = true;
+  document.getElementById('fp-overlay').classList.add('active');
+  renderFn(document.getElementById('fp-card'));
+}
+function closeFPAction() {
+  fpSceneType = null;
+  worldFrozen = false;
+  if (lockLoopId) { cancelAnimationFrame(lockLoopId); lockLoopId = null; }
+  document.getElementById('fp-overlay').classList.remove('active');
+}
+
+/* ============================================================================
+   7. FULL COHERENT STORY FLOW & FOCUSED EXPLORATION PHASES
+============================================================================ */
+function loadPhase(phase, spawnX) {
+  state.phase = phase;
+  sceneNPCs = [];
+  sceneProps = [];
+  autoWalkTargetX = null;
+  autoWalkInteractObj = null;
+  scriptedPlayerTargetX = null;
+  camFocusX = null;
+  state.flags.livingDark = false;
+
+  /* ---------------- 序章：晚自习归途与502降临 ---------------- */
+  if (phase === 'prologue_street') {
+    state.night = 0;
+    state.room = 'street_night';
+    state.playerX = spawnX || 150;
+    setLoc('晚上十点 · 放学夜路');
+    playDialogue([
+      { s: '我', p: 'xiaoxi', walkTo: 360, t: '晚上十点，下了晚自习的我独自走在回家的路上。上了一天课的疲惫让我不禁有些头晕。' },
+      { s: '我', p: 'xiaoxi', walkTo: 480, t: '很快我就察觉到了不对——眩晕越来越剧烈，眼前一阵阵发黑，我想张嘴呼救，却连半个音节都发不出来。' },
+      { s: '机械音', cls: 'sys', p: 'sys', sfx: 'sys', t: '【发现一名符合要求的玩家。正在建立档案……档案建立成功。游戏加载中……游戏加载成功。】' }
+    ], () => {
+      transitionRoom('corridor_5f', 520, '老旧居民楼 · 502门前', () => {
+        state.night = 1;
+        addItem('keys_502', '写着502的钥匙串', '口袋里翻出的钥匙圈，一把写着502，还有另一把样式相近的钥匙，上面挂着一个有些旧的小兔子挂件。');
+        addItem('exam_99', '九十九分的试卷', '书包里整洁的试卷，分数栏工工整整地写着九十九分。');
+        addClue('c_init', '洗得发白的校服与书包', '身上的校服洗得发白，课本干干净净没有乱涂乱画，夹着一张工整的九十九分试卷；口袋里的钥匙写着502，挂着小兔子挂件。');
+        loadPhase('n1_corridor_intro', 520);
+      });
+    });
+  }
+
+  /* ---------------- 第一夜：502门前苏醒与初次审视 ---------------- */
+  else if (phase === 'n1_corridor_intro') {
+    state.night = 1;
+    state.room = 'corridor_5f';
+    state.playerX = 520;
+    setLoc('老旧居民楼 · 502门前');
+    playDialogue([
+      { s: '我', p: 'xiaoxi', t: '茫然睁开眼时，我正站在一个光线昏暗的老旧楼道里。墙上贴满小广告，扶手锈迹斑斑，身上不知何时换上了一件洗得发白的校服。' },
+      { s: '机械音', cls: 'sys', p: 'sys', sfx: 'blood', t: '【欢迎来到沉浸式互动游戏：乱葬岗。玩家：姜梨。游戏副本：妈妈控制的家。生存时限：4天夜晚。】' },
+      { s: '女孩的声音', cls: 'ghost', p: 'ghost', sfx: 'scare', shake: 'sm', t: '“为什么会变成这样！！我恨你们，我明明已经很努力了，都怪你！不，都是因为你，你们都该死！！我爱……恨你！”' },
+      { s: '机械音', cls: 'sys', p: 'sys', sfx: 'sys', t: '【你将扮演妈妈乖巧的女儿，现在正是放学时间，快快回家了。请在四天内完成考核试卷并保证总分在九十分及以上。祝您游戏愉快。】' },
+      { s: '我', p: 'xiaoxi', t: '女孩凄厉绝望的怨念震得我太阳穴直疼。我点开一旁的考核试卷扫了一眼，前五道题处处透着诡异，后五道还锁着。' },
+      { s: '我', p: 'xiaoxi', t: '翻遍口袋和书包，只有一张工整的九十九分试卷，以及一串挂着旧小兔子、写着“502”的钥匙。窗外天已经黑透了，楼下连盏亮着的路灯都没有。' },
+      { s: '我', p: 'xiaoxi', walkTo: 545, t: '我深吸一口气拿出钥匙，可就在指尖快要碰到502门把手的前一刻，动作生生停住了——世界仿佛被按下暂停，几行血字漂浮在眼前。' }
+    ], () => loadPhase('n1_door_hub', 545));
+  }
+
+  /* ---------------- 第一夜：502门口核心血字抉择（完整还原原著心理推理） ---------------- */
+  else if (phase === 'n1_door_hub') {
+    state.night = 1;
+    state.room = 'corridor_5f';
+    state.playerX = spawnX || 545;
+    setLoc('老旧居民楼 · 502门前');
+
+    const hubPrompt = state.flags.diedAt502Once
+      ? '【你再次回到了502门前，拿出了钥匙，接下来你打算……】'
+      : '【你站在家门口，拿出了钥匙，接下来你打算……】';
+
+    openBloodChoice('n1_door', hubPrompt, '【请玩家谨慎选择，每一次的选择都会影响剧情走向，可多次选择（存在必死选项）。】', [
+      {
+        k: 'A', t: '【A. 你选择直接回家，不做其他的事情。】',
+        run: () => {
+          transitionRoom('living_502', 175, '502室 · 漆黑的客厅', () => {
+            state.flags.livingDark = true;
+            state.flags.diedAt502Once = true;
+            playDialogue([
+              { s: '我', p: 'xiaoxi', walkTo: 320, t: '选中A项后，身体自己做出了动作——拿起钥匙在“吱呀”声中打开了502的门。门内一片漆黑，我不敢贸然开灯，摸黑打量着屋里。' },
+              { s: '我', p: 'xiaoxi', walkTo: 420, t: '家里没什么家具，只有沙发、茶几，有电视柜却没有电视，一摸电视柜桌面倒是很干净。突然，右边的房间传来桌椅拖动的声响！' },
+              { s: '我', p: 'xiaoxi', sfx: 'knock', act: () => { sceneNPCs = [{ type: 'mom', x: 640, dir: -1, pose: 'idle', whiteDress: true, showProp: true }]; }, cam: 550,
+                t: '“吱呀。”右边的房门突然打开，一个头发凌乱的白裙女人站在门口，右手背在身后——我心头猛地一惊，这个A项恐怕是必死项！' },
+              { s: '妈妈', cls: 'mom', p: 'mom', sfx: 'slash', shake: 'lg',
+                act: () => { sceneNPCs = [{ type: 'mom', x: 230, dir: -1, pose: 'chase', whiteDress: true, showProp: true }]; state.playerX = 165; }, cam: 200,
+                t: '我拔腿就往门外冲，可前脚刚踏出家门，后脚就被她一把拽住头发狠狠摔在地上！借着楼道微光看清她手里的菜刀，她满眼疯狂地掐住我：“你为什么不听话，为什么要偷妈妈的钥匙，你也是贱人！”' },
+              { s: '妈妈', cls: 'mom', p: 'mom', t: '无论我怎么挣扎反击，她却像完全感受不到疼痛一样，直到最后反而露出满足的微笑：“宝贝，妈妈就知道你一定会成为最听话的孩子的，你会永远陪着妈妈的，对吗？”' },
+              { s: '我', p: 'xiaoxi', t: '意识彻底消散前的最后一瞬，我隐约看见昏暗的楼道拐角处，站着一个穿旗袍的身影……' }
+            ], () => {
+              triggerDeath('death_behead', '妈妈的斩首', '你用钥匙私自打开了家门。临死前瞥见了楼道里的旗袍身影，也听到了那句耐人寻味的“你为什么要偷妈妈的钥匙，你也是贱人”。', () => {
+                transitionRoom('corridor_5f', 545, '老旧居民楼 · 502门前', () => {
+                  playDialogue([
+                    { s: '我', p: 'xiaoxi', t: '我下意识摸了摸脖子，刚才的剧痛仿佛还残留在神经里。虽然还是同样的502门前，但楼道的光线明显更昏暗了，防盗门也更加破旧……这就是被污染的后果吗？' },
+                    { s: '我', p: 'xiaoxi', t: '那个女人说我“偷了她的钥匙”——难道“我”连家门钥匙都没有？还有临死前看到的旗袍身影，考核卷第3题提到了外婆，也许B选项里的不寻常声音就是外婆发出的！' }
+                  ], () => loadPhase('n1_door_hub', 545));
+                });
+              }, 15);
+            });
+          });
+        }
+      },
+      {
+        k: 'B', t: '【B. 寂静的环境里，你好像听到了什么不寻常的声音，你决定去看看。】', once: true,
+        run: () => {
+          playDialogue([
+            { s: '我', p: 'xiaoxi', walkTo: 810, t: '点下B项的瞬间，一道凄切的低泣声涌入耳朵，声音来源就在楼上。下一刻我听见自己开口：“奇怪，是谁在哭？”紧接着身体便不受控制地朝六楼走去。' }
+          ], () => {
+            transitionRoom('stairs_6f', 150, '六楼楼梯拐角', () => loadPhase('n1_stairs_6f', 150));
+          });
+        }
+      },
+      {
+        k: 'C', t: '【C. 你感觉压力很大，选择走到楼道里的窗户旁眺望一下远方。】', once: true,
+        run: () => {
+          state.flags.sawDadInVan = true;
+          addClue('c_dad_van', '面包车里抽烟的男人', '楼下停着一辆亮着车内灯的面包车，邋遢的中年男人坐在主驾驶抽烟，车窗旁放着几个空酒瓶，迟迟没有下车回家的意思。');
+          playDialogue([
+            { s: '我', p: 'xiaoxi', walkTo: 130, t: '选下C项的下一秒，我失去了身体的控制权，径直走到楼梯转角一把推开木窗，直接把头探了出去——这么明目张胆的吗？' },
+            { s: '我', p: 'xiaoxi', cam: 130, t: '头伸出窗外的瞬间，身体控制权终于回归。我顺着视线往下望，扶着窗框探出半个身子，看清了墙角停着的一辆亮着车内灯的面包车。' },
+            { s: '我', p: 'xiaoxi', t: '主驾驶上坐着一个有些邋遢的中年男人，车玻璃旁摆着几个空酒瓶，正一根接一根地抽烟，丝毫没有下车回家的意思。记下这张面孔后，我关好窗走回502门前。' }
+          ], () => loadPhase('n1_door_hub', 545));
+        }
+      },
+      {
+        k: 'D', t: '【D. 你不想自己开门，选择了敲门。】',
+        run: () => {
+          playDialogue([
+            { s: '我', p: 'xiaoxi', t: '我手心攥着那串挂小兔子的钥匙，心里警铃大作——现在对屋里的情况一无所知，口袋里还揣着钥匙，就这么空手敲门进去太被动了，还是先把楼道里的动静探清楚再说。' }
+          ], () => loadPhase('n1_door_hub', 545));
+        }
+      }
+    ]);
+  }
+
+  /* ---------------- 第一夜：六楼自由探索与藏钥匙自救 ---------------- */
+  else if (phase === 'n1_stairs_6f') {
+    state.room = 'stairs_6f';
+    state.playerX = spawnX || 150;
+    setLoc('六楼楼梯拐角');
+    sceneNPCs = [{ type: 'grandma', x: 430, dir: -1, pose: 'sit_cry', holdingRabbit: true }];
+
+    playDialogue([
+      { s: '我', p: 'xiaoxi', cam: 380, t: '六楼拐角的台阶上，一个穿着考究紫色旗袍的老太太正抱着一只兔子玩偶伤心落泪，与这栋破旧阴暗的居民楼格格不入。看到她的那一刻，我的身体控制权回归了！' },
+      { s: '我', p: 'xiaoxi', t: '我没有贸然上前——刚才手里的钥匙串和小兔子挂件太扎眼了，万一会儿回家被屋里的人发现就全完了。趁现在能自由行动，先去把钥匙藏好，再过来试探这位老太太！' }
+    ], () => {
+      setMonologue('趁老太太低头哭泣没注意我：先去把两把钥匙与兔子挂件藏妥，再走近老太太脚边的黑袋子。');
+      sceneProps = [
+        {
+          x: 235, label: '楼道窗台与502信箱（藏匿钥匙）', actText: '藏好钥匙',
+          done: () => !!state.flags.keysHidden,
+          onInteract: () => {
+            if (state.flags.keysHidden) { toast('钥匙和兔子挂件都已经藏妥了。'); return; }
+            runHideKeysFP();
+          }
+        },
+        {
+          x: 435, label: '哭泣的紫旗袍老太太与黑色袋子', actText: '悄悄试探',
+          onInteract: () => {
+            if (!state.flags.keysHidden) {
+              playDialogue([{ s: '我', p: 'xiaoxi', t: '身上的钥匙串还没藏好，直接靠过去太冒险了，先去左边楼梯口把钥匙和兔子挂件处理掉！' }]);
+              return;
+            }
+            interactGrandma6F();
+          }
+        }
+      ];
+    });
+  }
+
+  /* ---------------- 第一夜：外婆同行归家与502客厅搜身、煮肉汤 ---------------- */
+  else if (phase === 'n1_home_with_grandma') {
+    state.room = 'corridor_5f';
+    state.playerX = 490;
+    setLoc('老旧居民楼 · 502门前');
+    sceneNPCs = [{ type: 'grandma', x: 535, dir: 1, pose: 'stand', holdingRabbit: false }];
+
+    playDialogue([
+      { s: '我', p: 'xiaoxi', sfx: 'knock', t: '外婆牵着我走得很慢，这次她没有半点犹豫，直接抬手敲响了502防盗门——看来外婆也没有钥匙，这个家恐怕真的只有妈妈手里有钥匙。' },
+      { s: '妈妈', cls: 'mom', p: 'mom', act: () => { sceneNPCs.push({ type: 'mom', x: 590, dir: -1, pose: 'idle', whiteDress: false }); },
+        t: '房门很快打开，屋里灯火通明。穿着一条有些年头、不太合身的旧粉裙的妈妈站在门口笑着看我，语气轻柔却阴森：“小希，妈妈不是说过放学要赶快回家吗，为什么让妈妈在家等你这么久呢？”' }
+    ], () => {
+      openBloodChoice('n1_excuse', '【妈妈讨厌不准时回家的孩子，对于妈妈的责问，你打算如何回应呢？】', '【请玩家谨慎选择，每一次的选择都会影响剧情走向（存在必死选项）。】', [
+        { k: 'A', t: '【A. 微笑表示自己已经是个大孩子了。】', run: () => {
+          triggerDeath('death_behead', '妈妈的斩首', '面对控制欲极强的妈妈，这句回答无异于把头伸进老虎嘴里。', () => loadPhase('n1_home_with_grandma'), 15);
+        }},
+        { k: 'B', t: '【B. 跟妈妈说看到爸爸在楼下。（已解锁）】', cond: () => !!state.flags.sawDadInVan, hideIfLocked: true, run: () => {
+          playDialogue([
+            { s: '我', p: 'xiaoxi', t: '慢着……“看到爸爸在楼下”明显是个能转移矛盾、创造独处探索机会的重要筹码，而眼下应付妈妈的责问只需要拿外婆当借口就够了。这张牌得留到后面再用！' }
+          ], () => loadPhase('n1_home_with_grandma'));
+        }},
+        { k: 'C', t: '【C. 你在外面碰见了外婆，外婆腿脚慢，所以耽误了点时间。】', run: () => {
+          transitionRoom('living_502', 185, '502室 · 客厅', () => loadPhase('n1_living_sequence'));
+        }},
+        { k: 'D', t: '【D. 低头不语。】', run: () => {
+          triggerDeath('death_behead', '妈妈的斩首', '一声不吭的低头沉默只会彻底激怒门口的妈妈。', () => loadPhase('n1_home_with_grandma'), 15);
+        }}
+      ]);
+    });
+  }
+
+  else if (phase === 'n1_living_sequence') {
+    state.room = 'living_502';
+    state.playerX = 185;
+    sceneNPCs = [
+      { type: 'mom', x: 380, dir: -1, pose: 'idle', whiteDress: false, lookAtPlayer: true },
+      { type: 'grandma', x: 640, dir: 1, pose: 'stand', holdingRabbit: false }
+    ];
+    playDialogue([
+      { s: '妈妈', cls: 'mom', p: 'mom', t: '听到我唯唯诺诺的解释，妈妈才仿佛注意到旁边的外婆，嘴角弧度越发怪异：“原来小希这么懂事啊，都知道帮妈妈去找外婆了，真是个乖孩子。”' },
+      { s: '我', p: 'xiaoxi', walkTo: 310, act: () => { sceneNPCs = [{ type: 'mom', x: 380, dir: -1, pose: 'idle', whiteDress: false, lookAtPlayer: true }]; },
+        t: '外婆换上拖鞋径直进了里面的次卧，而妈妈死死盯着外婆的背影，随后笑着朝我招招手：“小希，过来。”透过敞开的厨房门，我瞥见案板上正放着一块血淋淋的生肉。' },
+      { s: '妈妈', cls: 'mom', p: 'mom', act: () => { state.flags.bagCheckedByMom = true; },
+        t: '妈妈熟练地拿下我的书包翻出那张九十九分试卷，脸上的笑意总算真诚了几分：“你爸看到一定会高兴的，高兴了就会早点回家看我们的。”——看来女儿以前成绩其实并不好。' },
+      { s: '我', p: 'xiaoxi', t: '下一秒，妈妈突然凑近对我上下搜身！口袋、衣袖、裤腿、鞋子翻了个遍，最后死死扣住我的额头：“小希，你把妈妈的东西拿到哪里去了？”' },
+      { s: '妈妈', cls: 'mom', p: 'mom', act: () => { sceneNPCs[0].x = 265; sceneNPCs[0].dir = -1; },
+        t: '见我眼神诚恳地摇头说不知道，妈妈才松开手笑了笑：“那看来是妈妈误会你了。已经八点半了，小希今天考了好成绩，妈妈去给你做肉汤当奖励。”话音落下，时间再次静止！', sfx: 'blood' }
+    ], () => {
+      openBloodChoice('n1_soup', '【妈妈要去做肉汤，作为乖巧懂事的女儿，你决定……】', '【请玩家谨慎选择，每一次的选择都会影响剧情走向（存在必死选项）。】', [
+        { k: 'A', t: '【A. 坐在沙发上等待开饭。】', run: () => {
+          playDialogue([{ s: '我', p: 'xiaoxi', t: '外婆进门前特意警告过千万别吃妈妈买的肉，厨房案板上那摊鲜红的肉块绝不能下锅——我必须跟进厨房盯着！' }], () => loadPhase('n1_living_sequence'));
+        }},
+        { k: 'B', t: '【B. 累了一天，你想回到房间休息一下。】', run: () => {
+          playDialogue([{ s: '我', p: 'xiaoxi', t: '现在回房间休息等于把命交到妈妈锅里，厨房这趟非去不可！' }], () => loadPhase('n1_living_sequence'));
+        }},
+        { k: 'C', t: '【C. 妈妈平时做饭太辛苦了，你决定进去帮妈妈一起做饭。】', run: () => {
+          transitionRoom('kitchen_502', 165, '502室 · 厨房', () => loadPhase('n1_kitchen_cook'));
+        }},
+        { k: 'D', t: '【D. 跟妈妈说看到了爸爸在楼下。（已解锁）】', cond: () => !!state.flags.sawDadInVan, hideIfLocked: true, run: () => {
+          playDialogue([{ s: '我', p: 'xiaoxi', t: '果然，没用掉的隐藏选项又在合适的时机出现了！不过眼下解决肉汤才是当务之急，先把这张牌继续留着。' }], () => loadPhase('n1_living_sequence'));
+        }}
+      ]);
+    });
+  }
+
+  else if (phase === 'n1_kitchen_cook') {
+    state.room = 'kitchen_502';
+    state.playerX = 180;
+    sceneNPCs = [{ type: 'mom', x: 280, dir: -1, pose: 'cook', whiteDress: false }];
+    playDialogue([
+      { s: '妈妈', cls: 'mom', p: 'mom', t: '“妈妈，你平时太辛苦了，我想来帮帮你。”听到我的话，正在烧水的妈妈眼里有了一丝笑意，摸了摸我的头：“好，那就跟妈妈一起做饭吧。”' },
+      { s: '我', p: 'xiaoxi', act: () => { sceneNPCs = [{ type: 'grandma', x: 430, dir: -1, pose: 'stand', holdingRabbit: false }]; },
+        t: '就在这时，外婆走进厨房满眼嫌弃地打量四周，妈妈脸上的笑意瞬间消失得无影无踪，一言不发地转身走了出去。很快锅里的水烧开了，外婆把一直拎着的黑塑料袋递给我——', sfx: 'blood' }
+    ], () => {
+      openBloodChoice('n1_meat', '【锅里的水烧开了，你决定帮妈妈把肉放进锅里，但是放哪一块肉呢？（已解锁）】', '【请玩家谨慎选择，每一次的选择都会影响剧情走向。】', [
+        { k: 'A', t: '【A. 把妈妈买的肉切开放进锅里。】', run: () => {
+          triggerDeath('death_behead', '血肉之宴', '违背了外婆的警告，案板上那块来历可怖的肉让你彻底坠入了深渊。', () => loadPhase('n1_kitchen_cook'), 15);
+        }},
+        { k: 'B', t: '【B. 接过外婆买的肉切开放进锅里。】', run: () => {
+          state.flags.hidMomMeat = true;
+          state.flags.fridgeOpened = true;
+          addClue('c_fridge', '空空如也的冰箱', '趁外婆出去，我把案板上妈妈买的肉收进袋子藏进冰箱，却意外发现家里冰箱竟然空无一物。');
+          playDialogue([
+            { s: '我', p: 'xiaoxi', walkTo: 310, t: '虽然两块肉我都不想碰，但眼下只能选外婆这块。接过冻肉切成匀称的肉丝下锅后，外婆欣慰地摸了摸我的头转身出去；我赶紧把案板上妈妈那块肉装袋塞进冰箱——意外的是，冰箱里竟空无一物！' },
+            { s: '我', p: 'xiaoxi', walkTo: 130, t: '肉汤煮好，我盛了四碗摆在厨房破旧的木桌上，走出厨房唤坐在沙发上对着大门口发呆的妈妈吃饭。她双目无神地盯了门许久，才开口道：“先给你外婆端进去一碗吧。”' }
+          ], () => {
+            state.flags.carryingBowl = true;
+            transitionRoom('grandma_room_502', 175, '502室 · 外婆房间', () => loadPhase('n1_grandma_porridge'));
+          });
+        }}
+      ]);
+    });
+  }
+
+  else if (phase === 'n1_grandma_porridge') {
+    state.room = 'grandma_room_502';
+    state.playerX = 175;
+    sceneNPCs = [{ type: 'grandma', x: 420, dir: -1, pose: 'sit_cry', holdingRabbit: true }];
+    playDialogue([
+      { s: '外婆', cls: 'grandma', p: 'grandma', walkTo: 310, t: '推开门，外婆不知何时又抱着那只兔子玩偶坐在地上哭，哀伤地透过我看向另一个人：“外婆找不到你了，带着你最喜欢的小兔子来找你，跟外婆回家吧好不好？”' },
+      { s: '我', p: 'xiaoxi', t: '我关上门蹲在她面前顺着她哄道：“好，外婆，我们回家吧。”外婆激动地攥紧我的手喃喃着“回家”，可下一秒神色又骤然迷茫：“可是，家，没了呀，没了呀。”' },
+      { s: '妈妈', cls: 'mom', p: 'mom', sfx: 'knock', shake: 'lg',
+        act: () => { state.flags.carryingBowl = false; state.flags.momWhiteDress = true; sceneNPCs.push({ type: 'mom', x: 135, dir: 1, pose: 'chase', whiteDress: true }); state.playerX = 250; },
+        t: '“砰！”房门被人从外面一脚踹开！换上一身白裙子的妈妈站在门口，夺过我手里的碗捏住外婆的脸直接灌了进去！我猛地抽回手，趁机转身退出了房间！' }
+    ], () => {
+      transitionRoom('living_502', 640, '502室 · 客厅', () => loadPhase('n1_find_cameras', 640));
+    });
+  }
+
+  /* ---------------- 第一夜：客厅凝视搜出微型摄像头 & 妈妈的暴怒 ---------------- */
+  else if (phase === 'n1_find_cameras') {
+    state.room = 'living_502';
+    state.playerX = spawnX || 640;
+    state.flashlight = true;
+    refreshHUD();
+    setLoc('502室 · 客厅');
+    setMonologue('刚走出外婆房间，一抬头总觉得天花板和厨房角落有微弱的红光在闪……走过去仔细看看！（可直接点击红点位置）');
+
+    sceneProps = [
+      {
+        x: 460, y: 86, label: '天花板吊灯里的小红点', actText: '凑近细看',
+        done: () => !!state.flags.cam1,
+        onInteract: () => {
+          state.flags.cam1 = true;
+          AudioFX.play('sys');
+          toast('吊灯正中央竟然藏着一个微型摄像头！');
+          checkCamsComplete();
+        }
+      },
+      {
+        x: 275, y: 112, label: '厨房不起眼角落的红点', actText: '凑近细看',
+        done: () => !!state.flags.cam2,
+        onInteract: () => {
+          state.flags.cam2 = true;
+          AudioFX.play('sys');
+          toast('厨房死角也装着一个微型摄像头……刚才的一举一动全被她看见了！');
+          checkCamsComplete();
+        }
+      }
+    ];
+  }
+
+  /* ---------------- 第二夜：血色小区院落自由搜证 ---------------- */
+  else if (phase === 'n2_courtyard') {
+    state.night = 2;
+    state.mapPollution = 50;
+    state.room = 'courtyard_van';
+    state.flashlight = false;
+    state.playerX = spawnX || 380;
+    refreshHUD();
+    setLoc('小区院落 · 第二夜');
+    sceneNPCs = [{ type: 'dad', x: 830, dir: 1, pose: 'phone' }];
+
+    setMonologue('血红的天空下杂草丛生，左边有个垃圾桶，右边那辆面包车旁中年男人正在打电话。先把两边都查清楚再上楼！');
+
+    sceneProps = [
+      {
+        x: 175, label: '一旁的铁皮垃圾桶', actText: '翻看纸片',
+        done: () => !!state.flags.gotExam50,
+        onInteract: () => runTrashPuzzleFP()
+      },
+      {
+        x: 720, label: '没挂车牌的面包车', actText: '靠近查看',
+        done: () => !!state.flags.eavesdroppedDad,
+        onInteract: () => {
+          state.sneaking = true;
+          refreshHUD();
+          state.flags.eavesdroppedDad = true;
+          addItem('glass_bottle', '空玻璃酒瓶', '从面包车旁顺手拎走的空酒瓶，敲碎后玻璃茬异常锋利。');
+          addClue('c_dad_van2', '空荡的面包车厢与催债电话', '面包车没挂车牌，后排座椅全部拆空且没有任何藏匿物。中年男人赌输欠下巨款，接“王总”电话时吓得浑身发抖。');
+          playDialogue([
+            { s: '我', p: 'xiaoxi', t: '中年男人正背对着面包车打电话。离近了我才发现这辆车连车牌都没有，后排没有座位，空荡荡的像是特意腾出来的——我探进半个身子翻了一遍，车里什么也没藏。' },
+            { s: '爸爸', cls: 'dad', p: 'dad', t: '我退到墙角偷听，男人声音尖锐刺耳：“怎么会没中，不是说百分百胜率吗！又输了，这次就算成功我也还不上了……”话没说完就被挂断，气得在原地直跳脚。' },
+            { s: '爸爸', cls: 'dad', p: 'dad', t: '紧接着手机铃声骤响，男人看清来电显示后浑身筛糠似的抖了起来：“王总，我肯定能还上，您再给我一次机会……”' },
+            { s: '我', p: 'xiaoxi', t: '我没有久留，顺手拎起车旁的一个空酒瓶，转身朝居民楼飞奔而去！' }
+          ], () => checkYardReadyToGoUp());
+        }
+      },
+      {
+        x: 450, label: '布满血痕的单元楼门', actText: '飞奔上五楼',
+        onInteract: () => {
+          if (!state.flags.gotExam50 || !state.flags.eavesdroppedDad) {
+            playDialogue([{ s: '我', p: 'xiaoxi', t: '垃圾桶和面包车那边还有没查完的动静，第二夜必须抓紧进度把楼下的线索全部摸清再上楼！' }]);
+            return;
+          }
+          goUpstairsNight2();
+        }
+      }
+    ];
+  }
+
+  /* ---------------- 第二夜：负一楼割断总电源 & 撬开主卧搜证 ---------------- */
+  else if (phase === 'n2_basement_and_master') {
+    state.room = 'basement_power';
+    state.playerX = 160;
+    state.sneaking = false;
+    refreshHUD();
+    setLoc('负一楼 · 供电室');
+    setMonologue('供电室的门没有锁！走近总配电箱，用敲碎的酒瓶割断总电源线，彻底废掉屋里的监控！');
+    sceneProps = [
+      {
+        x: 360, label: '未上锁的总配电箱', actText: '割断总电源',
+        onInteract: () => runCutPowerFP()
+      }
+    ];
+  }
+
+  else if (phase === 'n2_master_room') {
+    state.room = 'master_502';
+    state.playerX = spawnX || 210;
+    state.flashlight = true;
+    refreshHUD();
+    setLoc('502室 · 主卧');
+    setMonologue('主卧里摆满了合照，只是照片上女人的脸全被黑笔涂死了。趁爸妈在楼下争吵，把房间上下翻个底朝天！');
+
+    sceneProps = [
+      {
+        x: 380, y: 118, label: '涂黑人脸的结婚照', actText: '搜查相框后',
+        done: () => !!state.flags.m_note,
+        onInteract: () => {
+          state.flags.m_note = true;
+          addClue('c_mom_note', '结婚照后面的小本子', '相框后藏着记录：“他输光了我所有的钱，拿走了首饰，我只好借走妈妈的养老钱……他又开始不回家了，难道他不喜欢我这张脸吗？可是，这张脸可是我因为他喜欢才换上的啊。”');
+          playDialogue([
+            { s: '我', p: 'xiaoxi', t: '结婚照上的男人正是年轻时的爸爸，满脸野心和朝气，而旁边女人的脸全被黑笔涂成了死黑。我连相框背面也没放过，果然在床头结婚照后摸到了一个小本子——' },
+            { s: '我', p: 'xiaoxi', t: '“今天他输光了我所有的钱……他要走了剩下的首饰说去创业，我只好借走了妈妈的养老钱……他又开始不回家了，难道他不喜欢我这张脸吗？可是，这张脸可是我因为他喜欢才换上的啊。”' }
+          ], checkMasterComplete);
+        }
+      },
+      {
+        x: 565, label: '卧室里唯一的木椅子', actText: '翻转椅子',
+        done: () => !!state.flags.chairFlipped,
+        onInteract: () => {
+          state.flags.chairFlipped = true;
+          addClue('c_chair_pic', '粘在椅底的叉号照片', '把主卧唯一的椅子翻转过来，底下牢牢粘着一张女孩穿漂亮公主裙开心大笑的照片，照片上被画了一个大大的叉号。');
+          AudioFX.play('knock');
+          playDialogue([
+            { s: '我', p: 'xiaoxi', t: '回想起第一次进门时听见的桌椅拖动声，我灵光一闪把卧室里唯一的一张木椅翻转过来——椅底果然牢牢粘着一张照片！照片上的女孩穿着公主裙笑得一脸开心，上面却被画了一个大大的黑叉号。' }
+          ], checkMasterComplete);
+        }
+      },
+      {
+        x: 135, label: '主卧的窗户', actText: '试推窗扣',
+        done: () => !!state.flags.m_win,
+        onInteract: () => {
+          state.flags.m_win = true;
+          playDialogue([
+            { s: '我', p: 'xiaoxi', t: '我走到窗旁想看看他们回没回来，却发现这扇窗户的开关也是坏的，勉强关上风一吹就开……' }
+          ], checkMasterComplete);
+        }
+      }
+    ];
+  }
+
+  /* ---------------- 第二夜：发现501防盗门秘密与五楼高空窗台 ---------------- */
+  else if (phase === 'n2_discover_501') {
+    state.room = 'corridor_5f';
+    state.playerX = 530;
+    state.flashlight = false;
+    refreshHUD();
+    setLoc('五楼楼道 · 501与502');
+    playDialogue([
+      { s: '我', p: 'xiaoxi', walkTo: 420, t: '我把主卧每一个细节归位反锁，拧回铁丝走出502。目光扫过对门501的那一刻，脑子里轰的一下打通了——爬楼时每一层都是破木门，唯独五楼的两户全是防盗门！' },
+      { s: '我', p: 'xiaoxi', walkTo: 345, sfx: 'unlock', act: () => { state.flags.door501Open = true; },
+        t: '我快步走到501门前掏出那把打不开主卧的钥匙一拧——随着“咔哒”一声轻响，501开了！刚闪身进去，楼道里就传来了越来越近的争吵声！' },
+      { s: '妈妈', cls: 'mom', p: 'mom', t: '“我做这一切都是因为爱你……我要是没监控你手机，怎么知道你又去赌了？你现在身上还有一分钱吗？”妈妈的声音阴森平淡，跟昨天动手时一模一样。' },
+      { s: '爸爸', cls: 'dad', p: 'dad', t: '“要不是为了你、为了小希，我又怎么会去赌！你这个只知道吃喝玩乐的大小姐怎么会懂创业有多难！”两人在楼道吵了几句便进了502，我转身探索起空荡荡的501。' }
+    ], () => {
+      transitionRoom('room_501', 220, '501室 · 空屋', () => {
+        playDialogue([
+          { s: '我', p: 'xiaoxi', walkTo: 450, sfx: 'blood', t: '501的格局跟502差不多，但里面一件家具都没有，像是专门用来存放什么东西的。直到走到右侧最里面的次卧门口，几行血字骤然浮现！' }
+        ], () => {
+          openBloodChoice('n2_501_hub', '【你偷走了妈妈的钥匙后，来到了501，此时你决定……（补救题）】', '【请玩家谨慎选择，每一次的选择都会影响剧情走向，可多次选择（存在必死选项）。】', [
+            { k: 'A', t: '【A. 离开501，去502敲门。】', run: () => {
+              playDialogue([{ s: '我', p: 'xiaoxi', t: '爸妈刚吵完架进了502，现在去敲门纯属找死；未解锁的D项显然就是眼前这间进不去的次卧，而B项正是再给我一次潜回502补齐线索的机会！' }], () => loadPhase('n2_discover_501'));
+            }},
+            { k: 'B', t: '【B. 从侧卧的窗户翻去502寻找线索。】', run: () => {
+              transitionRoom('ledge_5f', 150, '五楼外墙窗台', () => loadPhase('n2_ledge', 150));
+            }},
+            { k: 'C', t: '【C. 去501门口偷听。】', run: () => {
+              playDialogue([{ s: '我', p: 'xiaoxi', t: '他们已经进了502关上门，隔着两道防盗门什么也听不见，必须从侧卧窗户翻过去！' }], () => loadPhase('n2_discover_501'));
+            }},
+            { k: 'D', t: '【D. 未解锁。】', locked: true, run: () => {} }
+          ]);
+        });
+      });
+    });
+  }
+
+  else if (phase === 'n2_ledge') {
+    state.room = 'ledge_5f';
+    state.playerX = spawnX || 150;
+    setLoc('五楼外墙凸起');
+
+    if (state.flags.visitedGrandmaNight2 && !state.flags.ledgeReloadTalk) {
+      state.flags.ledgeReloadTalk = true;
+      playDialogue([
+        { s: '我', p: 'xiaoxi', t: '一阵机械音后意识回归，我正趴在五楼外墙凸起上，差点一脚踩空摔下去！随着污染度飙升，天空红得仿佛下一秒就要滴下血水。' },
+        { s: '我', p: 'xiaoxi', t: '瞥见自己站在502窗外，我心头一凛，赶紧顺手把501的钥匙朝楼下草丛扔了下去以免被搜走——现在只剩下拉着窗帘的“自己房间”还没进去了！' }
+      ]);
+    }
+
+    setMonologue('站在五楼外墙一点点窄凸起上，夜风吹得人发慌……贴着墙往右挪到502的窗户旁。');
+
+    sceneProps = [
+      {
+        x: 420, label: '外婆房间的窗户', actText: '翻窗进去',
+        done: () => !!state.flags.visitedGrandmaNight2,
+        onInteract: () => {
+          if (state.flags.visitedGrandmaNight2) {
+            toast('外婆房间已经去过了，继续向右去自己的房间窗户。');
+            return;
+          }
+          transitionRoom('grandma_room_502', 175, '502室 · 外婆的房间', () => loadPhase('n2_grandma_betray'));
+        }
+      },
+      {
+        x: 650, label: '自己房间的窗户', actText: '翻窗进去',
+        done: () => !!state.flags.visitedMyRoomNight2,
+        onInteract: () => {
+          if (!state.flags.visitedGrandmaNight2) {
+            playDialogue([{ s: '我', p: 'xiaoxi', t: '自己的房间拉着厚窗帘看不清里面，旁边外婆房间的窗户正好是坏的，还是先从外婆房间进去找她问清小兔子的来历！' }]);
+            return;
+          }
+          transitionRoom('my_room_502', 180, '502室 · 自己的房间', () => loadPhase('n2_my_room_ambush'));
+        }
+      }
+    ];
+  }
+
+  else if (phase === 'n2_grandma_betray') {
+    state.phase = 'grandma_betray';
+    state.room = 'grandma_room_502';
+    state.playerX = 180;
+    sceneNPCs = [{ type: 'grandma', x: 420, dir: -1, pose: 'sit_cry', holdingRabbit: true }];
+
+    playDialogue([
+      { s: '我', p: 'xiaoxi', walkTo: 290, sfx: 'blood', t: '我推开坏掉的窗户翻进屋，外婆依旧抱着兔子哭得伤心。血字在空中浮现——看着伤心的外婆，我该怎么做？' }
+    ], () => {
+      openBloodChoice('n2_gm_room', '【你来到了外婆的房间，看着伤心的外婆你决定……】', '【请玩家谨慎选择，每一次的选择都会影响剧情走向（存在必死选项）。】', [
+        { k: 'A', t: '【A. 看着伤心的外婆，你拿出了口袋里的小兔子。】', run: () => {
+          state.flags.visitedGrandmaNight2 = true;
+          addClue('c_grandma_story', '外婆口中的往事与真面目', '外婆一直在寻找死去的贝贝。当年爸爸把私生子贝贝伪装成领养带回家，妈妈感动得倾尽家产却被爸爸赌光；而外婆本人毕生痴迷寻求极致青春的偏方，亲手夺走了贝贝的心肝！');
+          playDialogue([
+            { s: '外婆', cls: 'grandma', p: 'grandma', t: '看到我递过去的小兔子挂件，外婆低声呢喃着“贝贝，你来找外婆了吗”，很快眼神变得清明，叹息道：“既然被你察觉到了，外婆也就不瞒你了……其实贝贝是你同父异母的姐姐，已经死了。”' },
+            { s: '外婆', cls: 'grandma', p: 'grandma', t: '外婆望着窗外血红的天空缓缓道出往事：当年妈妈瞒着家里偷户口本嫁给穷小子爸爸，外婆把公司交给他们；谁知六岁那年妈妈得知领养的贝贝竟是爸爸的私生子，非但不恨，反而感动爸爸宁愿骗她也不忍心让她伤心，把名下资产全送给爸爸赌了个精光……' },
+            { s: '我', p: 'xiaoxi', t: '我心头一紧追问道：“那贝贝是怎么死的呢？”外婆紧紧盯着我的眼睛：“是你妈妈动的手……我亲眼看见了，连心和肝都被掏走了。”我脱口而出：“被谁掏走了？”' },
+            { s: '外婆', cls: 'grandma', p: 'grandma', sfx: 'scare', shake: 'lg',
+              act: () => { sceneNPCs = [{ type: 'grandma', x: 320, dir: -1, pose: 'stand', manic: true, holdingRabbit: false }]; },
+              t: '谁知外婆听到这话竟嘿嘿一笑，面孔兴奋地扭曲起来扑向我：“是我啊！外婆毕生的追求便是找到极致的青春，可是贝贝终究是个外人，只有至亲之人的心肝才能让我恢复青春！”' },
+            { s: '外婆', cls: 'grandma', p: 'grandma', t: '“你妈妈一直阻止我动你，没想到你今天自己送上门来，还处处怕你妈妈发现……外婆的乖孩子，谁让你昨天推开外婆了呢？”' }
+          ], () => {
+            triggerDeath('death_heart', '外婆的执念', '最慈祥的外表下藏着最疯魔的执念。死里求生的代价虽惨痛，却让你摸清了这个家衰败的来龙去脉与外婆一直在寻找的目标。', () => {
+              transitionRoom('ledge_5f', 420, '五楼外墙凸起', () => loadPhase('n2_ledge', 420));
+            }, 15, true);
+          });
+        }},
+        { k: 'B', t: '【B. 看着伤心的外婆，你决定抢走她手里的兔子。】', run: () => {
+          playDialogue([{ s: '我', p: 'xiaoxi', t: '这只玩偶根本抢不走，我本来就是冒死进来套线索的，应该拿口袋里的小兔子挂件唤醒她！' }], () => loadPhase('n2_grandma_betray'));
+        }},
+        { k: 'C', t: '【C. 看着伤心的外婆，你决定转身离开。】', run: () => {
+          playDialogue([{ s: '我', p: 'xiaoxi', t: '千辛万苦爬五楼窗台进来，怎么能什么都不问就走？拿出小兔子试试看！' }], () => loadPhase('n2_grandma_betray'));
+        }},
+        { k: 'D', t: '【D. 看着伤心的外婆，你决定对她动手。】', run: () => {
+          playDialogue([{ s: '我', p: 'xiaoxi', t: '外婆是重要线索人物，而且我赤手空拳未必是她的对手，还是用小兔子挂件开口询问更稳妥。' }], () => loadPhase('n2_grandma_betray'));
+        }}
+      ]);
+    });
+  }
+
+  else if (phase === 'n2_my_room_ambush') {
+    state.room = 'my_room_502';
+    state.playerX = 180;
+    state.flags.visitedMyRoomNight2 = true;
+    state.flags.momWhiteDress = true;
+    sceneNPCs = [
+      { type: 'mom', x: 335, dir: -1, pose: 'chase', whiteDress: true, peelingFace: true, showProp: true },
+      { type: 'dad', x: 455, dir: -1, pose: 'smoke' }
+    ];
+    playDialogue([
+      { s: '妈妈', cls: 'mom', p: 'mom', sfx: 'scare', shake: 'sm', t: '跳进自己房间落地的瞬间，一双白色裙边就映入眼帘——我被一把薅住领子拎了起来，妈妈阴森的脸近在咫尺：“小希，你为什么会从这里进来呢，是不是你偷了妈妈的钥匙？”' },
+      { s: '爸爸', cls: 'dad', p: 'dad', t: '就在妈妈扬手欲劈的刹那，爸爸满脸不耐地走了过来：“他们说了要活的，没命了我还怎么卖啊！小希乖，你能跟王总的女儿配型成功简直是上天送给爸爸的礼物，你乖乖听话，爸爸一定帮你多烧点纸钱。先绑起来！”' },
+      { s: '我', p: 'xiaoxi', t: '我惊骇得浑身发凉，这究竟是个什么样的家庭！眼看横竖逃不过这一劫，趁妈妈死死盯着爸爸分神的空隙——扑过去扒下爸爸的皮鞋查鞋垫，再趁妈妈逼近时撕开她的假脸皮看个究竟！！' }
+    ], () => runMyRoomClueQTE());
+  }
+
+  /* ---------------- 第三夜：人间炼狱与501密室终极交卷 ---------------- */
+  else if (phase === 'n3_courtyard') {
+    state.night = 3;
+    state.mapPollution = 80;
+    state.room = 'courtyard_van';
+    state.playerX = spawnX || 200;
+    state.sneaking = true;
+    refreshHUD();
+    setLoc('居民楼下 · 第三夜');
+
+    playDialogue([
+      { s: '机械音', cls: 'sys', p: 'sys', sfx: 'scare', shake: 'lg', t: '【第三夜加载成功。自动增加污染度：10%。游戏可复活次数：0。地图污染程度：80%。】' },
+      { s: '我', p: 'xiaoxi', walkTo: 390, t: '再次睁开眼，眼前已然沦为人间炼狱——整栋楼除五楼外几乎每一扇窗户后都站着漆黑的人影朝我挥手，窗框上满是血手印！我强忍恶臭冲向刚才扔钥匙的方向，从血水里捡回了501的钥匙！' },
+      { s: '我', p: 'xiaoxi', walkTo: 435, sfx: 'blood', t: '刚跑回单元门口，就听见有人拎着沉重液体上楼的脚步声！时间紧急，我猛地闪身躲到铁门后，那个身影拎着桶朝相反方向走去，几行血字随即浮现！' }
+    ], () => {
+      openBloodChoice('n3_liquid', '【你听到有人拎着不明物体离开，你的选择是……】', '【请玩家谨慎选择，每一次的选择都会影响剧情走向。（存在必死选项）】', [
+        { k: 'A', t: '【A. 跟上去一探究竟。】', run: () => triggerZeroReviveFail() },
+        { k: 'B', t: '【B. 不予理会，直接进去。】', run: () => {
+          unlockQ(9);
+          addClue('c_gas', '浓烈的汽油味', '躲在门后瞥见拎液体桶的是妈妈的背影，一冲进楼道就闻到刺鼻的汽油味——很明显，她想纵火。');
+          playDialogue([
+            { s: '我', p: 'xiaoxi', t: '现在没有半分犹豫的余地，我直接选了B从门后闪出冲进居民楼！刚才那道背影分明是妈妈，楼道里弥漫着一股刺鼻的汽油味——她想纵火！' },
+            { s: '机械音', cls: 'sys', p: 'sys', sfx: 'unlock', t: '【叮，恭喜玩家解锁第九题。】' },
+            { s: '我', p: 'xiaoxi', t: '还有最后两道题没有解锁，501那间次卧我非进不可！墙壁里伸出一双双惨白的手臂疯狂抓向我，我死命贴着楼梯边缘一口气冲上了五楼！' }
+          ], () => {
+            transitionRoom('corridor_5f', 780, '五楼楼道 · 501门前', () => loadPhase('n3_corridor_escape'));
+          });
+        }},
+        { k: 'C', t: '【C. 追上去把东西抢过来。】', run: () => triggerZeroReviveFail() },
+        { k: 'D', t: '【D. 去负一层看看她干了什么。】', run: () => triggerZeroReviveFail() }
+      ]);
+    });
+  }
+
+  else if (phase === 'n3_corridor_escape') {
+    state.room = 'corridor_5f';
+    state.playerX = 780;
+    state.playerDir = -1;
+    sceneNPCs = [{ type: 'dad', x: 430, dir: 1, pose: 'crawl' }];
+
+    playDialogue([
+      { s: '爸爸', cls: 'dad', p: 'dad', walkTo: 455, sfx: 'scare', shake: 'lg',
+        t: '冲上五楼，501和502的门都敞开着，重伤趴在地上的爸爸正倒在过道中央。我刚想绕过他冲进501，脚腕却猝不及防被他死死拽住！他满眼仇恨与绝望：“我本来马上就要翻身了，都是因为你们，因为你们！！”' },
+      { s: '我', p: 'xiaoxi', t: '他的手像铁钳一样挣脱不开，而妈妈随时可能杀回马枪！绝不能窝囊地死在五楼门口——拼尽全力挣断束缚爬进501！！' }
+    ], () => runAnkleBreakFP());
+  }
+
+  else if (phase === 'n3_specimen') {
+    state.room = 'specimen_501';
+    state.playerX = spawnX || 180;
+    state.flashlight = true;
+    refreshHUD();
+    setLoc('501室 · 次卧密室');
+
+    playDialogue([
+      { s: '我', p: 'xiaoxi', sfx: 'blood', t: '我拼尽最后一丝力气爬进501，“砰”地反锁大门！忍着钻心的剧痛挪到敞开的次卧门口，几行血字最后一次浮现——' }
+    ], () => {
+      openBloodChoice('n3_final_501', '【501里面好像藏着什么不为人知的秘密，你决定……】', '【请玩家谨慎选择，每一次的选择都会影响剧情走向（存在必死选项）。】', [
+        { k: 'A', t: '【A. 立刻离开，找个地方躲起来。】', run: () => toast('门外全是绝路，真相就在眼前的次卧里！') },
+        { k: 'B', t: '【B. 出去挟持爸爸，威胁妈妈。】', run: () => toast('我已经重伤脱力，出去只有死路一条，快进次卧！') },
+        { k: 'C', t: '【C. 进入次卧寻找真相。】', run: () => enterSpecimenExploration() },
+        { k: 'D', t: '【D. 去502寻找真相。】', run: () => toast('全部秘密都藏在眼前的501次卧里！') }
+      ]);
+    });
+  }
+
+  refreshHUD();
+  saveProgress();
+}
+
+function enterSpecimenExploration() {
+  unlockQ(7);
+  unlockQ(10);
+  state.canSubmitExam = true;
+  refreshHUD();
+  playDialogue([
+    { s: '我', p: 'xiaoxi', walkTo: 280, t: '我赶紧爬进次卧再次反锁房门。借着微光看清墙上的景象时，我整个人如坠冰窟——墙上挂着多个木框标本，其中一个是“我自己”，另一个应该就是贝贝！' },
+    { s: '我', p: 'xiaoxi', t: '房间正中央立着一口扎眼的红色柜子！趁妈妈还没破门进来，快把红柜子推倒找出里面的证明和日记，把考核试卷全部答完交卷！' }
+  ], () => {
+    setMonologue('门外随时会传来妈妈的砸门声！先推倒正中间的红色柜子翻阅档案与两本日记（也可留意地板异样），随后点【考核试卷】交卷。');
+    sceneProps = [
+      {
+        x: 395, label: '房间正中的红色柜子', actText: '推倒翻找',
+        done: () => !!state.flags.cabinetToppled,
+        onInteract: () => {
+          state.flags.cabinetToppled = true;
+          AudioFX.play('knock');
+          addClue('c_5files', '红柜里的出生证明与诊断书', '散落着五份文件：《张贝贝出生证明》（性别栏赫然写着“男”！）、《妈妈B超单》、《不孕不育诊断书》、《妈妈与外婆无血缘关系的亲子鉴定书》与《领养证明》。');
+          playDialogue([
+            { s: '我', p: 'xiaoxi', sfx: 'knock', shake: 'sm', t: '我一把将红色柜子推倒在地，趴在地上疯狂翻找——张贝贝的出生证明、妈妈的B超单、不孕不育诊断书、亲子鉴定书、领养证明，还有两本日记！' },
+            { s: '我', p: 'xiaoxi', t: '看清《张贝贝出生证明》性别栏上的“男”字时，试卷第一题的答案终于水落石出了！原来一直以为是姐姐的贝贝，竟是被男扮女装领养回来的哥哥！' },
+            { s: '机械音', cls: 'sys', p: 'sys', sfx: 'unlock', t: '【叮，恭喜玩家解锁第七题。】【叮，恭喜玩家解锁第十题。】' }
+          ]);
+        }
+      },
+      {
+        x: 270, label: '《张贝贝的日记》', actText: '翻看日记',
+        hidden: () => !state.flags.cabinetToppled,
+        done: () => !!state.flags.readBroDiary,
+        onInteract: () => {
+          state.flags.readBroDiary = true;
+          addClue('c_bro_diary', '张贝贝的日记', '哥哥的日记很厚，学习成绩很差，只有首尾两页写着真心话：“妈妈喜欢写日记，我也要学着写日记，我爱妈妈，我想好好学习，但是妈妈说不管成绩好坏都爱我，我也爱妈妈，想让妈妈永远开心。”“我不想给妈妈增添烦恼，我打算离开这个家了。”');
+          playDialogue([
+            { s: '我', p: 'xiaoxi', sfx: 'knock', shake: 'sm', t: '我翻开张贝贝那本厚厚的日记：他在学习上虽然是个学渣，却满心纯善地写着“妈妈说不管成绩好坏都爱我，我也爱妈妈，最想让妈妈永远开心……我不想给妈妈增添烦恼，打算离开这个家了。”' },
+            { s: '我', p: 'xiaoxi', t: '刚看完这本，门外突然传来了“砰砰”的剧烈砸门声，伴随着妈妈阴厉的怒吼！我的视线已经开始阵阵发黑，赶紧抓起另一本妈妈的日记！' }
+          ]);
+        }
+      },
+      {
+        x: 495, label: '《妈妈的日记》', actText: '翻看日记',
+        hidden: () => !state.flags.cabinetToppled,
+        done: () => !!state.flags.readMomDiary,
+        onInteract: () => {
+          state.flags.readMomDiary = true;
+          addClue('c_mom_full', '妈妈的日记', '记载着爸爸出轨前女友生下贝贝、往妈妈牛奶里下避孕药（妈妈偷换成维C才怀上小希）；妈妈得知与外婆无血缘关系后转移财产全被爸爸败光；因贝贝离家出走而痛下杀手，并在末尾写道：“如果我们顺着她的心意就这样生活，如果违逆她的心意，就一起做成标本，永远陪着她。”');
+          playDialogue([
+            { s: '我', p: 'xiaoxi', t: '翻开妈妈的日记：爸爸把避孕药冲进她喝的牛奶里，她发现后偷偷换成维C才怀上了“我”；她得知与外婆根本没有血缘关系后，趁外婆疯魔找青春偏方时转移走全部家产交给爸爸，结果输得一干二净……' },
+            { s: '我', p: 'xiaoxi', t: '因为贝贝离家出走，失望透顶的她对贝贝痛下杀手，事后看到贝贝的日记后悔去找回遗体，心肝却已被外婆偷走。日记最后写着她的理想——顺从她就这样过下去，违逆她就做成标本永远陪着她！' },
+            { s: '我', p: 'xiaoxi', sfx: 'knock', t: '门外的砸门声突然消失了，紧接着窗外却传来了诡异的声响——是妈妈正从外墙爬过来！没时间了，快点开下方的【考核试卷】作答交卷！' }
+          ]);
+        }
+      },
+      {
+        x: 625, label: '松动的地板夹缝', actText: '撬开查看',
+        done: () => !!state.flags.foundXiaoxiDiary,
+        onInteract: () => {
+          state.flags.foundXiaoxiDiary = true;
+          AudioFX.play('unlock');
+          addClue('c_xiaoxi_diary', '女儿的日记残页', '地板夹缝里藏着小希自己的字迹：“凌晨我看见妈妈拎着汽油想放火，最后却又犹豫放弃了……我恨你们每一个人，既然她下不了手，那就由我接力把这场火点起来吧。谁也别想逃出去，包括我自己。”');
+          playDialogue([
+            { s: '我', p: 'xiaoxi', t: '手指触到墙角一块松动的木地板，抠开竟夹着几页属于“女儿小希”自己的日记！上面字字泣血：“凌晨妈妈想偷偷纵火却又放弃了……既然她停手了，那就由我接力把火点起来吧。这栋楼里的人，谁也别想活，包括我自己。”' },
+            { s: '我', p: 'xiaoxi', t: '原来进入副本时那段撕心裂肺的女孩怨念，根本不是死在妈妈手里的哀鸣，而是她亲手点燃大火后了结自己的遗言！这下连最隐蔽的一道题也彻底确定了，立刻打开【考核试卷】交卷！' }
+          ]);
+        }
+      }
+    ];
+  });
+}
+
+function checkCamsComplete() {
+  if (state.flags.cam1 && state.flags.cam2) {
+    state.flashlight = false;
+    unlockMeta('ach_rage');
+    addPoll(5);
+    addClue('c_cams', '无处不在的微型摄像头', '客厅吊灯中央、厨房角落乃至卧室床头正上方全都藏着亮小红点的微型摄像头，屋里的一言一行全在妈妈眼皮底下。');
+    sceneNPCs = [{ type: 'mom', x: state.playerX + 42, dir: -1, pose: 'chase', whiteDress: true }];
+    playDialogue([
+      { s: '我', p: 'xiaoxi', t: '客厅、厨房都有微型摄像头，那刚才我在外婆房间里说的话，岂不是全被她听得一清二楚？！念头刚起，余光就瞥见一道白色身影贴了过来！' },
+      { s: '妈妈', cls: 'mom', p: 'mom', sfx: 'scare', shake: 'lg', t: '“为什么不听妈妈的话呢，妈妈对你不好吗？”妈妈紧紧贴在我背后阴冷低语，我刚吐出一个“我”字，就被她抓着头发狠狠按向餐桌！' },
+      { s: '机械音', cls: 'sys', p: 'sys', sfx: 'blood', t: '【叮，恭喜玩家获得成就：妈妈的暴怒。】【奖励污染程度 5%。】' },
+      { s: '妈妈', cls: 'mom', p: 'mom', t: '“明明是妈妈最爱你，你为什么选择外婆呢？都是因为你不中用，你爸爸才不愿意回来，考九十分有什么用！”她强行灌下一碗肉粥后，推开冲上来抱我的外婆，温柔地抚过我的伤口夸我乖巧，把我拖回床上盖好被子。' },
+      { s: '我', p: 'xiaoxi', t: '意识陷入黑暗前，我看到的最后一个画面，是正对着床头一闪一闪的摄像头小红点……' }
+    ], () => startNight2());
+  }
+}
+
+function startNight2() {
+  state.night = 2;
+  state.mapPollution = 50;
+  addPoll(10);
+  AudioFX.startAmbient(50);
+  transitionRoom('courtyard_van', 380, '小区院落 · 第二夜', () => {
+    playDialogue([
+      { s: '机械音', cls: 'sys', p: 'sys', sfx: 'sys', t: '【第一夜已结束。第二夜加载中……第二夜加载成功。自动增加污染度：10%。地图污染程度：50%。】' },
+      { s: '我', p: 'xiaoxi', t: '伴随着眩晕与额头未愈的钝痛，我在一股淡淡的腐臭味中睁开了眼——天空一片血红，四周杂草丛生，面前的居民楼墙皮大块剥落，满地都是一滩滩暗红血水！' },
+      { s: '我', p: 'xiaoxi', t: '已经第二夜了，考核试卷还没有一道能完全拍板，必须趁现在在楼下把能搜的线索全挖出来！' }
+    ], () => loadPhase('n2_courtyard', 380));
+  });
+}
+
+function checkYardReadyToGoUp() {
+  if (state.flags.gotExam50 && state.flags.eavesdroppedDad) {
+    setMonologue('楼下的碎试卷和面包车都查清了，空酒瓶也到手了——赶紧冲进中间的单元楼门上五楼！');
+  }
+}
+
+function goUpstairsNight2() {
+  transitionRoom('corridor_5f', 540, '五楼楼道 · 502门前', () => {
+    playDialogue([
+      { s: '我', p: 'xiaoxi', sfx: 'knock', t: '我用最快的速度飞奔上楼，楼道里到处都是触目惊心的血红痕迹。我先把空酒瓶藏在六楼拐角，随即气喘吁吁地敲响了502的门——几乎同时，血字浮现！' }
+    ], () => {
+      openBloodChoice('n2_lure', '【你在楼下遇到了打电话的爸爸，这时候你决定……（已解锁）】', '【请玩家谨慎选择，每一次的选择都会影响剧情走向（存在必死选项）。】', [
+        { k: 'A', t: '【A. 装作不知道，直接回家。】', run: () => {
+          playDialogue([{ s: '我', p: 'xiaoxi', t: '好不容易留到现在的底牌，正是用来支开妈妈发挥最大价值的时候，怎么能装作不知道！' }], () => goUpstairsNight2());
+        }},
+        { k: 'B', t: '【B. 跟妈妈说看到爸爸在楼下。】', run: () => {
+          state.flags.sawPeelingFace = true;
+          unlockQ(8);
+          addClue('c_peel_face', '侧脸翘边的假脸皮', '妈妈穿沾满血迹的粉裙开门，听到爸爸在楼下立刻冲了下去。擦肩而过时看清她的侧脸——那张眼角带痣的脸皮竟然翘边了！');
+          sceneNPCs = [{ type: 'mom', x: 585, dir: -1, pose: 'walk', whiteDress: false, stained: true, peelingFace: true }];
+          playDialogue([
+            { s: '我', p: 'xiaoxi', t: '门开了，屋里散发着血红色的光芒，墙上满是位置极低的血痕。妈妈依旧穿着那条粉裙子，只是裙摆沾满了血迹。我脱口说出：“妈妈，我在楼下看到爸爸了。”' },
+            { s: '我', p: 'xiaoxi', sfx: 'scare', shake: 'sm', act: () => { sceneNPCs[0].x = 760; sceneNPCs[0].dir = 1; },
+              t: '没想到话音刚落，她连半句都没多问，急急忙忙就朝楼下跑去！可就在她从我身边擦肩而过的瞬间，我整个人僵在了原地——她的侧脸，脸皮竟然翘边了！！' },
+            { s: '机械音', cls: 'sys', p: 'sys', sfx: 'unlock', t: '【叮，恭喜玩家解锁第 8 题。】' },
+            { s: '我', p: 'xiaoxi', t: '那张假脸皮眼角确实有颗痣，但她本人有没有还不能确定！没时间细想，我抓起六楼拐角的空酒瓶，不去找爸妈，直接冲向负一楼供电室！' }
+          ], () => {
+            transitionRoom('basement_power', 160, '负一楼 · 供电室', () => loadPhase('n2_basement_and_master'));
+          });
+        }},
+        { k: 'C', t: '【C. 坦白自己伪造成绩。】', run: () => {
+          playDialogue([{ s: '我', p: 'xiaoxi', t: '现在坦白伪造试卷无异于自寻死路，赶紧用爸爸在楼下的消息把她引开！' }], () => goUpstairsNight2());
+        }},
+        { k: 'D', t: '【D. 带着妈妈下去找爸爸。】', run: () => {
+          playDialogue([{ s: '我', p: 'xiaoxi', t: '跟着她一起下楼我还怎么偷溜进屋搜查？让她自己下去找爸爸才对！' }], () => goUpstairsNight2());
+        }}
+      ]);
+    });
+  });
+}
+
+function checkMasterComplete() {
+  if (state.flags.m_note && state.flags.chairFlipped) {
+    playDialogue([
+      { s: '我', p: 'xiaoxi', t: '主卧里的东西都翻遍了。由于耽搁了不少时间，我仔细把每一处痕迹恢复原状，反锁房门快步退出了屋子。' }
+    ], () => {
+      transitionRoom('corridor_5f', 530, '五楼楼道 · 501与502', () => loadPhase('n2_discover_501'));
+    });
+  }
+}
+
+/* ---------------- TACTILE HAND INTERACTION SEQUENCES ---------------- */
+function runHideKeysFP() {
+  let step = 0;
+  const steps = [
+    { t: '落满灰尘的502信箱', d: '502门旁的铁皮信箱积了厚厚一层灰，很久没人打开过了。先把写着502的防盗门钥匙放进去藏好。', b: '将防盗门钥匙放入信箱' },
+    { t: '另一把未知钥匙', d: '从有些开线的校服内衬上扯出一条细线系在另一把钥匙上，小心藏进衣领暗缝里，以免进门后被搜出来。', b: '系上细线隐蔽藏妥' },
+    { t: '显眼的小兔子挂件', d: '转身走到楼下转角推开木窗，把钥匙圈上那个扎眼的旧小兔子挂件轻轻抛到外面凸出的水泥平台上。', b: '抛至窗外凸出平台' }
+  ];
+  openFPAction('hide_keys', (card) => {
+    const drawStep = () => {
+      const s = steps[step];
+      card.innerHTML = `<div class="fp-title">${s.t}</div><div class="fp-desc">${s.d}</div><button class="fp-btn" id="fp-step-btn">${s.b}</button>`;
+      document.getElementById('fp-step-btn').onclick = () => {
+        AudioFX.play('unlock');
+        step++;
+        if (step < steps.length) drawStep();
+        else {
+          state.flags.keysHidden = true;
+          closeFPAction();
+          setMonologue('两把钥匙和小兔子挂件都藏妥了！现在走过去试探那个抱兔子哭泣的紫旗袍老太太。');
+        }
+      };
+    };
+    drawStep();
+  });
+}
+
+function interactGrandma6F() {
+  playDialogue([
+    { s: '我', p: 'xiaoxi', sfx: 'blood', t: '我走到老太太面前她都毫无反应，只顾着抱紧怀里的兔子玩偶低泣。趁她不注意，我悄悄伸手摸了一下她脚边的黑色塑料袋——冰凉软腻，像是刚化冻不久的生肉！刚收回手，她的哭声戛然而止！' }
+  ], () => {
+    openBloodChoice('n1_grandma', '【你看到了穿着紫色旗袍的老太太，你决定……】', '【请玩家谨慎选择，每一次的选择都会影响剧情走向（存在必死选项）。】', [
+      { k: 'A', t: '【A. 这个老太太一看就是个疯子，立刻转身逃跑。】', run: () => {
+        playDialogue([{ s: '我', p: 'xiaoxi', t: '四个选项三个像催命，可要是直接跑了，我大老远跑上六楼难道就为了听她哭？她怀里的兔子正是我钥匙挂件的放大版，这个老太太大概率就是外婆，得想办法带她一起回去！' }], () => interactGrandma6F());
+      }},
+      { k: 'B', t: '【B. 这个老太太哭得这么伤心，把她从窗口推下去让她解脱吧。】', run: () => {
+        triggerDeath('death_heart', '外婆的怒火', '这哪是正常人能选的选项——你刚伸手就被暴起的老太太反手制住。', () => loadPhase('n1_stairs_6f', 320), 15);
+      }},
+      { k: 'C', t: '【C. 抢走老太太的黑色袋子，立刻转身逃跑。】', run: () => {
+        state.flags.grabbedMeatBag = true;
+        state.flags.withGrandma = true;
+        addClue('c_grandma_warn', '凭空消失的玩偶与外婆的叮嘱', '被冻肉绊倒后唤了一声“外婆”，老太太瞬间恢复神智并唤我“希希”，而她怀里的兔子玩偶竟凭空消失了。进门前外婆凝重叮嘱：“千万不要吃你妈妈买的肉。”');
+        playDialogue([
+          { s: '我', p: 'xiaoxi', walkTo: 240, sfx: 'knock', shake: 'sm',
+            t: '我咬咬牙选了C，一把拎起黑色塑料袋转身就往楼下冲！谁知这塑料袋质量实在太差，刚跑出一步提手就扯断了，滚出来的冻肉将我狠狠绊倒在台阶上，手臂摔得钻心地疼！' },
+          { s: '外婆', cls: 'grandma', p: 'grandma', act: () => { sceneNPCs = [{ type: 'grandma', x: 300, dir: -1, pose: 'stand', holdingRabbit: false }]; },
+            t: '摔倒的动静惊动了老太太，她慢慢走过来一眨不眨地看着我。我试探着轻唤了一声：“外婆？”她眼神忽然清明过来，紧张地上前扶我：“希希？你没事吧，快让外婆看看摔着哪里没有！”' },
+          { s: '我', p: 'xiaoxi', t: '我摇摇头说先回家，外婆转身捡起地上的冻肉——直到这时我才猛然发觉，拐角窗户明明关着，她手里的那只兔子玩偶竟然像凭空蒸发一样消失了！' },
+          { s: '外婆', cls: 'grandma', p: 'grandma', t: '走到五楼最后一个台阶时，外婆突然停下脚步，神态凝重地看着我：“希希，千万不要吃你妈妈买的肉。”见我乖巧点头，她才伤感地摸摸我的头：“走吧，回家。”' }
+        ], () => {
+          transitionRoom('corridor_5f', 490, '老旧居民楼 · 502门前', () => loadPhase('n1_home_with_grandma'));
+        });
+      }},
+      { k: 'D', t: '【D. 抢走老太太怀里的小兔子，立刻转身逃跑。】', run: () => {
+        triggerDeath('death_heart', '外婆的怒火', '怀里的兔子玩偶显然是她的命根子，伸手去抢瞬间让她彻底发狂。', () => loadPhase('n1_stairs_6f', 320), 15);
+      }}
+    ]);
+  });
+}
+
+function runTrashPuzzleFP() {
+  let count = 0;
+  state.flags.paperFlipped = false;
+  openFPAction('puzzle_exam', (card) => {
+    card.innerHTML = `
+      <div class="fp-title">垃圾桶里的碎纸片</div>
+      <div class="fp-desc">从垃圾桶里掏出了几张被撕碎的考卷残片，把它们拼凑起来看看</div>
+      <div class="fp-grid" id="fp-pz-grid"></div>
+    `;
+    const grid = document.getElementById('fp-pz-grid');
+    ['残片一：熟悉的题目与字迹', '残片二：红笔判分 五十分', '残片三：卷头署名', '残片四：背面渗着暗红字迹'].forEach(txt => {
+      const b = document.createElement('button');
+      b.className = 'fp-piece';
+      b.textContent = txt;
+      b.onclick = () => {
+        AudioFX.play('tick');
+        b.classList.add('used');
+        count++;
+        if (count === 4) {
+          card.innerHTML = `
+            <div class="fp-title">昨天那张卷子的原版</div>
+            <div class="fp-desc">题目和书包里那张一模一样，但上面属于老师龙飞凤舞的笔迹只批了<strong>五十分</strong>！原来那张工整的九十九分是伪造的……把卷子翻过来看看背面！</div>
+            <button class="fp-btn" id="btn-flip-p">翻看试卷背面</button>
+          `;
+          document.getElementById('btn-flip-p').onclick = () => {
+            state.flags.paperFlipped = true;
+            AudioFX.play('scare');
+            card.innerHTML = `
+              <div class="fp-title" style="font-size:17px;">“凭什么我不能跟你一样！！！”</div>
+              <div class="fp-desc">背面赫然写着几个血红色的大字，满是压抑不住的嫉妒与怨恨！</div>
+              <button class="fp-btn" id="btn-done-p">把碎卷扔回垃圾桶</button>
+            `;
+            document.getElementById('btn-done-p').onclick = () => {
+              state.flags.gotExam50 = true;
+              addClue('c_paper50', '垃圾桶里的五十分原版试卷', '原版试卷只考了五十分，书包里的九十九分是伪造的——难怪第一夜站在家门口心虚不敢进门。卷子背面写着血红大字：“凭什么我不能跟你一样！！！”');
+              closeFPAction();
+              checkYardReadyToGoUp();
+            };
+          };
+        }
+      };
+      grid.appendChild(b);
+    });
+  });
+}
+
+function runCutPowerFP() {
+  openFPAction('cut_power', (card) => {
+    card.innerHTML = `
+      <div class="fp-title">敲碎酒瓶割断总电源</div>
+      <div class="fp-desc">握紧最大的那块锋利酒瓶玻璃茬，向右划断供电室的总电源线！</div>
+      <div class="fp-slider-wrap">
+        <div class="fp-slider-fill" id="sl-fill"></div>
+        <div class="fp-slider-label">向右划断总电源线 ➔</div>
+        <input type="range" min="0" max="100" value="0" id="sl-inp">
+      </div>
+    `;
+    const inp = document.getElementById('sl-inp');
+    inp.oninput = () => {
+      document.getElementById('sl-fill').style.width = inp.value + '%';
+      if (Number(inp.value) >= 90) {
+        inp.disabled = true;
+        state.flags.powerCut = true;
+        AudioFX.play('zap');
+        flashScreen('rgba(255, 240, 175, 0.8)');
+        addItem('rabbit_charm', '小兔子挂件', '趁爸妈在楼下争吵，从二楼拐角窗外平台重新捡回的小兔子挂件。');
+        addItem('iron_wire', '锅把手铁丝', '从厨房锅把手上拆下来的铁丝。');
+        setTimeout(() => {
+          closeFPAction();
+          playDialogue([
+            { s: '我', p: 'xiaoxi', t: '总电源线应声而断！解决掉监控隐患后，我折返楼上，趁一楼远处的争吵声听不真切，从二楼窗外平台捡回小兔子挂件，摸进502取回藏好的另一把钥匙。' },
+            { s: '我', p: 'xiaoxi', t: '没想到这把钥匙竟不是主卧的！但现在箭在弦上不可能放弃——我直接跑进厨房把锅上当把手的铁丝拆了下来，对准主卧门锁撬了进去！' }
+          ], () => runPickLockFP());
+        }, 360);
+      }
+    };
+  });
+}
+
+function runPickLockFP() {
+  let pos = 0, dir = 1.8;
+  openFPAction('pick_lock', (card) => {
+    card.innerHTML = `
+      <div class="fp-title">用铁丝撬开主卧门锁</div>
+      <div class="fp-desc">当锁针滑入中央锁芯卡口时，点击拨开房门</div>
+      <div class="lock-bar"><div class="lock-sweet"></div><div class="lock-pin" id="lk-pin"></div></div>
+      <button class="fp-btn" id="btn-lk">拧动铁丝开门</button>
+    `;
+    const pin = document.getElementById('lk-pin');
+    const step = () => {
+      pos += dir;
+      if (pos >= 94) { pos = 94; dir = -1.8; }
+      if (pos <= 0) { pos = 0; dir = 1.8; }
+      if (pin) pin.style.left = pos + '%';
+      lockLoopId = requestAnimationFrame(step);
+    };
+    step();
+    document.getElementById('btn-lk').onclick = () => {
+      if (pos >= 34 && pos <= 65) {
+        AudioFX.play('unlock');
+        closeFPAction();
+        transitionRoom('master_502', 210, '502室 · 主卧', () => loadPhase('n2_master_room', 210));
+      } else {
+        AudioFX.play('knock');
+        toast('没卡准锁簧位置，再试一下！');
+      }
+    };
+  });
+}
+
+function runMyRoomClueQTE() {
+  let taps = 0;
+  openFPAction('qte_clues', (card) => {
+    card.innerHTML = `
+      <div class="fp-title">扑倒爸爸脱下皮鞋</div>
+      <div class="fp-desc">趁妈妈紧盯爸爸分神，把校服一挣，猛扑过去扒下爸爸脚上的棕色皮鞋！</div>
+      <div class="fp-progress"><div class="fp-progress-fill" id="qte-p1"></div></div>
+      <button class="fp-btn" id="btn-qte1">使劲拖下皮鞋掀开鞋垫 (0/5)</button>
+    `;
+    document.getElementById('btn-qte1').onclick = () => {
+      taps++;
+      AudioFX.play('knock');
+      document.getElementById('qte-p1').style.width = (taps * 20) + '%';
+      document.getElementById('btn-qte1').textContent = `使劲拖下皮鞋掀开鞋垫 (${taps}/5)`;
+      if (taps >= 5) {
+        card.innerHTML = `
+          <div class="fp-title">撕下妈妈的假脸皮</div>
+          <div class="fp-desc">掀开两只鞋垫，在右脚鞋垫下摸到了一包粉末！爸爸惊慌朝门外爬去，身后破空声袭来——不退反进，伸手撕下妈妈的假脸皮！</div>
+          <div class="fp-slider-wrap">
+            <div class="fp-slider-fill" id="mask-fill"></div>
+            <div class="fp-slider-label">向右滑动撕下假脸皮 ➔</div>
+            <input type="range" min="0" max="100" value="0" id="mask-inp">
+          </div>
+        `;
+        const mi = document.getElementById('mask-inp');
+        mi.oninput = () => {
+          document.getElementById('mask-fill').style.width = mi.value + '%';
+          if (Number(mi.value) >= 90) {
+            mi.disabled = true;
+            AudioFX.play('slash');
+            flashScreen();
+            unlockQ(6);
+            addClue('c_insole_mole', '右脚鞋垫下的粉末与妈妈真容', '扒开爸爸的皮鞋，在右脚鞋垫下发现了一包粉末；直面妈妈伸手撕下她的假脸皮——妈妈本人的眼角，没有痣！');
+            setTimeout(() => {
+              closeFPAction();
+              playDialogue([
+                { s: '我', p: 'xiaoxi', sfx: 'scare', shake: 'lg', t: '假脸皮被我一把扯下——妈妈的眼角，没有痣！还没来得及松口气，剧痛骤然劈落，我的视野彻底归于死寂……' }
+              ], () => {
+                triggerDeath('death_split', '妈妈的一分为二', '在绝境中你用性命换回了爸爸鞋垫藏物与妈妈真容无痣的两项铁证。', () => loadPhase('n2_ledge', 600), 15, true);
+              });
+            }, 300);
+          }
+        };
+      }
+    };
+  });
+}
+
+function runAnkleBreakFP() {
+  let hits = 0;
+  openFPAction('qte_escape', (card) => {
+    card.innerHTML = `
+      <div class="fp-title">死里逃生爬进501</div>
+      <div class="fp-desc">眼瞅着妈妈随时会杀回五楼，咬紧牙关不顾一切挣脱被死死攥住的脚腕，往501门里爬！</div>
+      <div class="fp-progress"><div class="fp-progress-fill" id="esc-fill"></div></div>
+      <button class="fp-btn" id="btn-esc">咬牙全力挣脱 (0/5)</button>
+    `;
+    document.getElementById('btn-esc').onclick = () => {
+      hits++;
+      AudioFX.play('slash');
+      flashScreen('rgba(190, 10, 25, 0.5)');
+      document.getElementById('esc-fill').style.width = (hits * 20) + '%';
+      document.getElementById('btn-esc').textContent = `咬牙全力挣脱 (${hits}/5)`;
+      if (hits >= 5) {
+        closeFPAction();
+        transitionRoom('specimen_501', 180, '501室 · 次卧密室', () => loadPhase('n3_specimen', 180));
+      }
+    };
+  });
+}
+
+/* ---------------- DEATH & SKIP-CARD HANDLER ---------------- */
+let pendingReloadFn = null;
+function triggerDeath(id, title, desc, reloadFn, pollAdd = 15, isNight2 = false) {
+  AudioFX.play('scare');
+  flashScreen('rgba(200, 0, 20, 0.72)');
+  unlockMeta(id);
+
+  state.revives = Math.max(0, state.revives - 1);
+  addPoll(pollAdd);
+  if (isNight2) state.night2Deaths = (state.night2Deaths || 0) + 1;
+
+  let log = `【叮，恭喜玩家达成死亡结局：${title}。】<br>【正在为玩家读档……读档成功。】<br>【恭喜玩家获得污染度：${pollAdd}%。】<br>【游戏剩余可复活次数：${state.revives}。】`;
+  let btnTxt = '回到读档点';
+  pendingReloadFn = reloadFn;
+
+  if (isNight2 && state.night2Deaths >= 2) {
+    unlockMeta('ach_star');
+    log += `<br><span style="color:#f5c978;">【玩家在一夜死亡二次，达成隐藏成就：死亡之星，获得跳过牌一张。】<br>【自动为玩家跳到第三夜中……跳过成功。】</span>`;
+    btnTxt = '进入第三夜';
+    pendingReloadFn = () => {
+      state.night = 3;
+      state.mapPollution = 80;
+      state.revives = 0;
+      addPoll(10);
+      addItem('skip_card', '跳过牌（已消耗）', '在一夜内死亡两次达成隐藏成就【死亡之星】获得，已自动跳入第三夜。');
+      AudioFX.startAmbient(80);
+      transitionRoom('courtyard_van', 200, '居民楼下 · 第三夜', () => loadPhase('n3_courtyard', 200));
+    };
+  }
+
+  document.getElementById('d-title').textContent = title;
+  document.getElementById('d-desc').textContent = desc;
+  document.getElementById('d-log').innerHTML = log;
+  document.getElementById('btn-death-next').textContent = btnTxt;
+  refreshHUD();
+  saveProgress();
+  document.getElementById('death-screen').classList.add('open');
+}
+
+function triggerZeroReviveFail() {
+  AudioFX.play('scare');
+  document.getElementById('d-title').textContent = '烈焰吞噬';
+  document.getElementById('d-desc').textContent = '复活次数已经耗尽，迎面撞上拎着汽油桶的妈妈，你失去了最后的生机。';
+  document.getElementById('d-log').innerHTML = '【游戏可复活次数：0。】<br>【副本挑战失败，是否回到第三夜伊始重新抉择？】';
+  document.getElementById('btn-death-next').textContent = '重新开始第三夜';
+  pendingReloadFn = () => loadPhase('n3_courtyard', 200);
+  document.getElementById('death-screen').classList.add('open');
+}
+
+function handleDeathReload() {
+  AudioFX.play('sys');
+  document.getElementById('death-screen').classList.remove('open');
+  if (pendingReloadFn) pendingReloadFn();
+}
+
+/* ============================================================================
+   8. MOVEMENT, CONTROLS & 60FPS ANIMATION LOOP
+============================================================================ */
+function toggleSneak() {
+  if (!state) return;
+  state.sneaking = !state.sneaking;
+  AudioFX.play('tick');
+  refreshHUD();
+}
+
+function toggleFlashlight() {
+  if (!state) return;
+  state.flashlight = !state.flashlight;
+  AudioFX.play('sys');
+  refreshHUD();
+}
+
+function triggerInteract() {
+  AudioFX.init();
+  if (!isExploreActive()) return;
+  if (currentNearestProp && currentNearestProp.onInteract) {
+    AudioFX.play('sys');
+    currentNearestProp.onInteract();
+  } else {
+    toast('离得有点远，走近一些再查看吧。');
+  }
+}
+
+function setupControls() {
+  const bL = document.getElementById('btn-left');
+  const bR = document.getElementById('btn-right');
+
+  const bindHold = (el, setFn) => {
+    const start = (e) => { e.preventDefault(); AudioFX.init(); autoWalkTargetX = null; el.classList.add('pressed'); setFn(true); };
+    const end = (e) => { e.preventDefault(); el.classList.remove('pressed'); setFn(false); };
+    el.addEventListener('pointerdown', start);
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointerleave', end);
+    el.addEventListener('pointercancel', end);
+  };
+  bindHold(bL, v => { moveLeftHeld = v; });
+  bindHold(bR, v => { moveRightHeld = v; });
+
+  const cvs = document.getElementById('world-canvas');
+  let pointerDown = false;
+  cvs.addEventListener('pointerdown', (e) => {
+    AudioFX.init();
+    if (!state || !isExploreActive()) return;
+    pointerDown = true;
+    const r = cvs.getBoundingClientRect();
+    state.aimX = (e.clientX - r.left) / r.width;
+    state.aimY = (e.clientY - r.top) / r.height;
+
+    const worldClickX = camX + (e.clientX - r.left);
+    let tappedProp = null;
+    sceneProps.forEach(p => {
+      if (p.hidden && p.hidden()) return;
+      if (Math.abs(worldClickX - p.x) < 62) tappedProp = p;
+    });
+    autoWalkTargetX = tappedProp ? tappedProp.x : worldClickX;
+    autoWalkInteractObj = tappedProp;
+  });
+  cvs.addEventListener('pointermove', (e) => {
+    if (!pointerDown || !state) return;
+    const r = cvs.getBoundingClientRect();
+    state.aimX = Math.max(0.05, Math.min(0.95, (e.clientX - r.left) / r.width));
+    state.aimY = Math.max(0.05, Math.min(0.95, (e.clientY - r.top) / r.height));
+  });
+  window.addEventListener('pointerup', () => { pointerDown = false; });
+
+  window.addEventListener('keydown', (e) => {
+    if (!state) return;
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { moveLeftHeld = true; autoWalkTargetX = null; }
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { moveRightHeld = true; autoWalkTargetX = null; }
+    if (e.key === 'Shift') toggleSneak();
+    if (e.key === 'f' || e.key === 'F') toggleFlashlight();
+    if (e.key === 'e' || e.key === 'E' || e.key === ' ') {
+      if (!document.getElementById('dialogue-deck').classList.contains('hidden')) advanceDialogue();
+      else triggerInteract();
+    }
+  });
+  window.addEventListener('keyup', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveLeftHeld = false;
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveRightHeld = false;
+  });
+}
+
+let lastTime = performance.now();
+function mainGameLoop(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+
+  drawCoverHorrorTableau();
+
+  if (state) {
+    const room = ROOMS[state.room] || ROOMS.corridor_5f;
+    playerVelX = 0;
+
+    // Choreographed movement during story dialogues!
+    if (!isExploreActive() && scriptedPlayerTargetX !== null) {
+      const diff = scriptedPlayerTargetX - state.playerX;
+      if (Math.abs(diff) > 4) {
+        const sp = 145;
+        playerVelX = Math.sign(diff) * sp;
+        state.playerDir = Math.sign(diff);
+        state.playerX = Math.max(room.minX, Math.min(room.maxX, state.playerX + playerVelX * dt));
+        walkAnimClock += dt * 8.5;
+      } else {
+        scriptedPlayerTargetX = null;
+      }
+    }
+
+    // Free player movement during exploration beats
+    if (isExploreActive()) {
+      const speed = state.room === 'ledge_5f' ? 98 : (state.sneaking ? 120 : 198);
+      if (moveLeftHeld) {
+        playerVelX = -speed;
+        state.playerDir = -1;
+      } else if (moveRightHeld) {
+        playerVelX = speed;
+        state.playerDir = 1;
+      } else if (autoWalkTargetX !== null) {
+        const diff = autoWalkTargetX - state.playerX;
+        if (Math.abs(diff) > 12) {
+          playerVelX = Math.sign(diff) * speed;
+          state.playerDir = Math.sign(diff);
+        } else {
+          autoWalkTargetX = null;
+          if (autoWalkInteractObj && Math.abs(state.playerX - autoWalkInteractObj.x) < 76) {
+            const target = autoWalkInteractObj;
+            autoWalkInteractObj = null;
+            target.onInteract();
+          }
+        }
+      }
+
+      if (Math.abs(playerVelX) > 0.1) {
+        state.playerX = Math.max(room.minX, Math.min(room.maxX, state.playerX + playerVelX * dt));
+        walkAnimClock += dt * (state.sneaking ? 6.5 : 10.5);
+        stepSoundAccum += dt;
+        if (stepSoundAccum >= (state.sneaking ? 0.52 : 0.34)) {
+          stepSoundAccum = 0;
+          AudioFX.play('step');
+        }
+      }
+    }
+
+    const cvs = document.getElementById('world-canvas');
+    const rect = cvs.parentElement.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const tw = Math.round(rect.width * dpr);
+      const th = Math.round(rect.height * dpr);
+      if (cvs.width !== tw || cvs.height !== th) {
+        cvs.width = tw;
+        cvs.height = th;
+      }
+      const ctx = cvs.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      drawWorldScene(ctx, rect.width, rect.height);
+      ctx.restore();
+    }
+
+    drawLivePortrait();
+    drawFirstPersonHands();
+  }
+
+  requestAnimationFrame(mainGameLoop);
+}
+
+/* ============================================================================
+   9. MODALS: EXAM PAPER, ITEMS, CLUES, MENU & ENDINGS
+============================================================================ */
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function openExamModal() {
+  if (!state) return;
+  const box = document.getElementById('exam-scroll');
+  let html = `
+    <div class="entry-box" style="border-color:rgba(201,24,39,0.4);background:rgba(155,14,26,0.12);">
+      <div class="entry-desc" style="color:#ebd8da;">
+        【试卷一共有十道题，包括单选、多选、判断、填空，需保证总分在九十分及以上。】<br>
+        当前已解锁：<b>${state.unlockedQ.length} / 10</b> 题
+      </div>
+    </div>
+  `;
+
+  EXAM_QUESTIONS.forEach(q => {
+    const unlocked = state.unlockedQ.includes(q.id);
+    if (!unlocked) {
+      html += `<div class="q-card locked"><div class="q-title">【${q.id}. 未解锁。】</div></div>`;
+      return;
+    }
+    const ans = state.answers[q.id];
+    html += `<div class="q-card"><div class="q-title">${q.title}<span class="q-tag">${q.label}</span></div>`;
+    if (q.type === 'single') {
+      q.options.forEach(o => {
+        const sel = ans === o.k;
+        html += `<div class="q-opt ${sel ? 'sel' : ''}" onclick="pickSingle(${q.id},'${o.k}')">
+          <span class="q-dot">${sel ? '●' : ''}</span><span>${o.t}</span></div>`;
+      });
+    } else if (q.type === 'multi') {
+      const arr = Array.isArray(ans) ? ans : [];
+      q.options.forEach(o => {
+        const sel = arr.includes(o.k);
+        html += `<div class="q-opt multi ${sel ? 'sel' : ''}" onclick="pickMulti(${q.id},'${o.k}')">
+          <span class="q-dot">${sel ? '✓' : ''}</span><span>${o.t}</span></div>`;
+      });
+    } else if (q.type === 'fill') {
+      const v = typeof ans === 'string' ? ans : '';
+      html += `<input class="q-input" id="q-inp-${q.id}" value="${v.replace(/"/g, '&quot;')}" placeholder="填写你的答案，或点选下方心中所想…" oninput="setFill(${q.id},this.value)">`;
+      html += `<div class="chip-list">` + q.chips.map(c =>
+        `<span class="chip-btn" onclick="pickChip(${q.id},'${c}')">${c}</span>`
+      ).join('') + `</div>`;
+    }
+    html += `</div>`;
+  });
+
+  box.innerHTML = html;
+  const sub = document.getElementById('btn-submit-exam');
+  sub.style.opacity = state.canSubmitExam ? '1' : '0.45';
+  sub.textContent = state.canSubmitExam ? '交卷' : `尚有 ${10 - state.unlockedQ.length} 题未解锁`;
+  document.getElementById('exam-modal').classList.add('open');
+}
+
+function pickSingle(id, k) { AudioFX.play('tick'); state.answers[id] = k; saveProgress(); openExamModal(); }
+function pickMulti(id, k) {
+  AudioFX.play('tick');
+  if (!Array.isArray(state.answers[id])) state.answers[id] = [];
+  const a = state.answers[id];
+  const idx = a.indexOf(k);
+  if (idx >= 0) a.splice(idx, 1); else a.push(k);
+  a.sort();
+  saveProgress();
+  openExamModal();
+}
+function setFill(id, v) { state.answers[id] = v.trim(); saveProgress(); }
+function pickChip(id, c) {
+  AudioFX.play('tick');
+  state.answers[id] = c;
+  const el = document.getElementById('q-inp-' + id);
+  if (el) el.value = c;
+  saveProgress();
+}
+
+function submitExam() {
+  if (!state.canSubmitExam) {
+    toast('还有题目处于未解锁状态，无法交卷。');
+    return;
+  }
+  const miss = EXAM_QUESTIONS.filter(q => {
+    const a = state.answers[q.id];
+    return q.type === 'multi' ? (!Array.isArray(a) || !a.length) : (!a || !a.length);
+  });
+  if (miss.length) {
+    toast(`第 ${miss.map(m => m.id).join('、')} 题还没有作答。`);
+    return;
+  }
+
+  closeModal('exam-modal');
+  AudioFX.play('unlock');
+  AudioFX.stopAmbient();
+
+  let score = 0;
+  const rows = EXAM_QUESTIONS.map(q => {
+    const a = state.answers[q.id];
+    let ok = false, uStr = '', cStr = '';
+    if (q.type === 'single') { ok = a === q.answer; uStr = a; cStr = q.answer; }
+    else if (q.type === 'multi') { uStr = [...a].sort().join(''); cStr = q.answer.join(''); ok = uStr === cStr; }
+    else { uStr = a; cStr = '想让妈妈永远开心'; ok = q.keywords.every(k => a.includes(k)); }
+    if (ok) score += 10;
+    return { id: q.id, ok, uStr, cStr };
+  });
+
+  showFinalEnding(score, rows);
+}
+
+function showFinalEnding(score, rows) {
+  const scr = document.getElementById('ending-screen');
+  let title = '', desc = '', fireReview = false;
+
+  if (score >= 100) {
+    unlockMeta('end_100');
+    title = '副本通关 · 满分破局';
+    desc = '【检测到玩家已答完全部题目。交卷成功。试卷批阅完毕。试卷总分数：100。玩家被污染度已清零。】';
+    fireReview = true;
+  } else if (score >= 90) {
+    unlockMeta('end_90');
+    title = '副本通关 · 错题回顾';
+    desc = '【检测到玩家已答完全部题目。交卷成功。试卷批阅完毕。试卷总分数：90。玩家被污染度已清零。请问是否进行错题回顾？——是。】';
+    fireReview = true;
+  } else {
+    title = `考核失败 · 总分 ${score}`;
+    desc = `【试卷批阅完毕。试卷总分数：${score}（未达九十分）。】窗外的身影已经翻进了屋里……你可以核对下方批阅结果，回到501次卧重新检查日记后再交卷。`;
+  }
+
+  scr.innerHTML = `
+    <div style="width:100%;text-align:center;margin-bottom:12px;">
+      <div style="width:96px;height:96px;border-radius:50%;border:3px solid #c91827;margin:0 auto 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 24px rgba(201,24,39,0.45);">
+        <span style="font-family:var(--font-serif);font-size:34px;font-weight:700;color:#ff3b4e;">${score}</span>
+        <span style="font-size:10px;color:#b8a8aa;">试卷总分</span>
+      </div>
+      <h2 style="font-family:var(--font-serif);font-size:21px;margin:0 0 6px;color:#f5ece8;">${title}</h2>
+      <div style="font-size:12.5px;line-height:1.68;color:#ff8b96;font-family:var(--font-serif);">${desc}</div>
+    </div>
+
+    ${fireReview ? `
+      <div class="entry-box" style="border-color:rgba(255,75,92,0.48);background:rgba(44,7,13,0.72);margin-bottom:12px;">
+        <div class="entry-head"><span class="entry-name" style="color:#ff808d;">上帝视角 · 那场大火的真相</span></div>
+        <div class="entry-desc">再次苏醒的我不再是小希，而是立于半空俯瞰着这栋既陌生又有些烟火气的居民楼——我看到了放学回家的小希、想把小希卖掉换钱的爸爸、只因想把小希留下做成标本才不同意的妈妈。
+
+我看到了凌晨偷偷拎着汽油准备纵火却又中途放弃的妈妈，也看到了在暗中冷眼旁观、最后走出来接力把火点着的小希。大火吞没了整栋楼，浓烟与烈焰中，女孩绝望而充满仇恨的嘶吼响彻整个副本：
+
+“为什么会变成这样！我恨你们，我明明已经很努力了，都怪你！不，都是因为你，你们都该死！！”
+
+【第九题，正确答案为：D。关键性证据：女儿的日记。】
+【副本：妈妈控制的家通关成功。正在载入新副本……】</div>
+      </div>
+    ` : ''}
+
+    <div class="entry-box" style="width:100%;margin-bottom:14px;">
+      <div class="entry-head"><span class="entry-name">试卷批阅结果</span></div>
+      ${rows.map(r => `
+        <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:12px;">
+          <span>第 ${r.id} 题：你的答案「${r.uStr}」</span>
+          <span style="color:${r.ok ? '#6bd490' : '#ff5263'};font-weight:600;">${r.ok ? '✓ 10分' : '✕ 正确答案：' + r.cStr}</span>
+        </div>
+      `).join('')}
+    </div>
+
+    <div style="width:100%;display:flex;flex-direction:column;gap:9px;margin-top:auto;">
+      ${score < 90 ? `<button class="btn-blood" onclick="document.getElementById('ending-screen').classList.remove('open');AudioFX.startAmbient(80);openExamModal();">回到次卧修改试卷</button>` : ''}
+      <button class="btn-blood" onclick="startNewGame()">重新进入副本</button>
+      <button class="btn-ghost" onclick="openMenuModal()">查看结局收集</button>
+    </div>
+  `;
+  scr.classList.add('open');
+}
+
+function openInvModal() {
+  const b = document.getElementById('inv-scroll');
+  b.innerHTML = (!state || !state.items.length)
+    ? `<div style="text-align:center;padding:36px;color:#786f6c;font-size:13px;">口袋和书包里暂时空空如也</div>`
+    : state.items.map(it => `<div class="entry-box"><div class="entry-head"><span class="entry-name">${it.name}</span></div><div class="entry-desc">${it.desc}</div></div>`).join('');
+  document.getElementById('inv-modal').classList.add('open');
+}
+
+function openClueModal() {
+  const b = document.getElementById('clue-scroll');
+  b.innerHTML = (!state || !state.clues.length)
+    ? `<div style="text-align:center;padding:36px;color:#786f6c;font-size:13px;">还没有记下任何线索</div>`
+    : state.clues.map(c => `<div class="entry-box"><div class="entry-head"><span class="entry-name">${c.name}</span></div><div class="entry-desc">${c.desc}</div></div>`).join('');
+  document.getElementById('clue-modal').classList.add('open');
+}
+
+function openMenuModal() {
+  const b = document.getElementById('menu-scroll');
+  let html = `
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+      <button class="btn-ghost" onclick="toggleSound();openMenuModal();">声音与震动：${AudioFX.isEnabled() ? '开启 🔊' : '静音 🔇'}</button>
+      ${state ? `<button class="btn-ghost" onclick="closeModal('menu-modal');startNewGame();">从第一夜重新开始</button>` : ''}
+    </div>
+    <div style="font-size:13px;font-weight:700;margin:8px 0 8px;color:#efe5df;">已达成的结局与副本成就（${meta.unlocked.length} / ${GALLERY_ITEMS.length}）</div>
+  `;
+  GALLERY_ITEMS.forEach(g => {
+    const ok = meta.unlocked.includes(g.id);
+    html += `<div class="entry-box" style="opacity:${ok ? 1 : 0.42};display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:13px;font-weight:600;">${ok ? g.name : '？？？'}</span>
+      <span class="entry-pill">${g.cat} · ${ok ? '已达成' : '未达成'}</span>
+    </div>`;
+  });
+  b.innerHTML = html;
+  document.getElementById('menu-modal').classList.add('open');
+}
+
+/* ============================================================================
+   10. BOOTSTRAP
+============================================================================ */
+function startNewGame() {
+  AudioFX.init();
+  AudioFX.play('sys');
+  state = newGameState();
+  saveProgress();
+  document.getElementById('title-screen').classList.add('hidden');
+  document.getElementById('ending-screen').classList.remove('open');
+  document.getElementById('death-screen').classList.remove('open');
+  AudioFX.startAmbient(0);
+  loadPhase('prologue_street', 150);
+}
+
+function continueSavedGame() {
+  AudioFX.init();
+  AudioFX.play('sys');
+  const saved = loadProgress();
+  if (!saved) { startNewGame(); return; }
+  state = saved;
+  document.getElementById('title-screen').classList.add('hidden');
+  AudioFX.startAmbient(state.mapPollution || 0);
+  loadPhase(state.phase || 'n1_corridor_intro', state.playerX);
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  setupControls();
+  const saved = loadProgress();
+  if (saved && saved.phase && saved.phase !== 'prologue_street') {
+    document.getElementById('btn-continue').style.display = 'block';
+    document.getElementById('btn-newgame').className = 'btn-ghost';
+    document.getElementById('btn-newgame').textContent = '重新进入副本';
+  }
+  requestAnimationFrame(mainGameLoop);
+});
+</script>
+</body>
+</html>
